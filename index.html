@@ -1,0 +1,3130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>先机案例库首页</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+  <!-- ECharts -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+
+  <link rel="stylesheet" href="caselibrarycss/clindex.css">
+
+  <style>
+    .caseflow-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .caseflow-tab { padding: 8px 18px; border-radius: 999px; border: 1px solid var(--xj-border); background: #fff; color: var(--xj-muted); font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }
+    .caseflow-tab:hover { color: var(--xj-dark); border-color: rgba(246, 171, 0, 0.4); }
+    .caseflow-tab.active { background: var(--xj-primary); color: #fff; border-color: var(--xj-primary); box-shadow: 0 8px 18px rgba(246, 171, 0, 0.25); }
+    .caseflow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: stretch; }
+    .caseflow-card { position: relative; display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; padding: 18px; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .caseflow-card:hover { transform: translateY(-3px); box-shadow: var(--xj-shadow); }
+    .caseflow-bookmark {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--xj-border);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--xj-light-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+      opacity: 0.72;
+      transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .caseflow-bookmark i { font-size: 12px; pointer-events: none; }
+    .caseflow-card:hover .caseflow-bookmark,
+    .caseflow-bookmark.is-active { opacity: 1; }
+    .caseflow-bookmark:hover {
+      border-color: rgba(246, 171, 0, 0.45);
+      color: var(--xj-primary-dark);
+      background: var(--xj-primary-soft);
+    }
+    .caseflow-bookmark.is-active {
+      color: var(--xj-primary-dark);
+      border-color: rgba(246, 171, 0, 0.45);
+      background: var(--xj-primary-soft);
+    }
+    .caseflow-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 1200;
+      transform: translate(-50%, 12px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(31, 38, 51, 0.92);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      box-shadow: var(--xj-shadow);
+    }
+    .caseflow-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .caseflow-card-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 8px;
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+    .caseflow-card-top .meta-pill {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+    .caseflow-card-top .caseflow-bookmark {
+      margin-left: auto;
+    }
+    .caseflow-title-row { display: flex; align-items: flex-start; gap: 10px; flex: 0 0 auto; }
+    .caseflow-pbi { text-align: right; flex: 0 0 auto; }
+    .pbi-block { text-align: right; flex: 0 0 auto; }
+    .pbi-block .pbi-label {
+      display: block;
+      margin: 0 0 3px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--xj-light-muted);
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      cursor: help;
+    }
+    .caseflow-pbi strong { display: block; font-size: 20px; font-weight: 900; letter-spacing: -0.03em; color: var(--xj-primary-dark); line-height: 1; }
+    .caseflow-pbi-extra { display: block; margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--xj-muted); line-height: 1.3; }
+    .live-feed-delta strong { display: block; color: var(--xj-primary-dark); font-size: 16px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+    .live-feed-change { display: block; color: var(--xj-green); font-size: 11px; font-weight: 800; line-height: 1.3; }
+    .live-feed-change.down { color: var(--xj-blue); }
+    .relevant-item-score strong { display: block; color: var(--xj-primary-dark); font-size: 14px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+    .caseflow-card h4 {
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+      font-size: 15px;
+      font-weight: 820;
+      line-height: 1.4;
+      color: var(--xj-dark);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.8em;
+    }
+    .caseflow-reason {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--xj-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 3.2em;
+      flex: 0 0 auto;
+    }
+    .caseflow-spark { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; }
+    .caseflow-spark-head { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--xj-light-muted); font-weight: 700; }
+    .caseflow-spark svg { width: 100%; height: 34px; display: block; }
+    .caseflow-spark .spark-area { fill: rgba(246, 171, 0, 0.12); }
+    .caseflow-spark .spark-line { fill: none; stroke: var(--xj-primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .caseflow-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 0; border-top: 1px solid var(--xj-border); border-bottom: 1px solid var(--xj-border); flex: 0 0 auto; }
+    .caseflow-metric { text-align: center; }
+    .caseflow-metric span { display: block; font-size: 10px; color: var(--xj-light-muted); font-weight: 700; margin-bottom: 3px; }
+    .caseflow-metric strong { display: block; font-size: 14px; font-weight: 850; color: var(--xj-dark); letter-spacing: -0.02em; }
+    .caseflow-path { display: flex; align-items: flex-start; gap: 6px; font-size: 11px; color: var(--xj-light-muted); line-height: 1.45; flex: 0 0 auto; }
+    .caseflow-path i { flex: 0 0 auto; margin-top: 2px; }
+    .caseflow-path span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .caseflow-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--xj-border); }
+    .caseflow-badge { font-size: 11px; font-weight: 750; color: #9a6900; background: var(--xj-primary-soft); padding: 3px 8px; border-radius: 999px; }
+    .caseflow-time { font-size: 11px; color: var(--xj-light-muted); }
+    @media (max-width: 1199px) { .caseflow-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 767px) { .caseflow-grid { grid-template-columns: 1fr; } }
+
+    .live-feed-status { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .live-status-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; line-height: 1.7; }
+    .live-status-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; }
+    .live-status-chip--fermenting { background: rgba(230, 93, 93, 0.1); color: #d64545; }
+    .live-status-chip--fermenting::before { background: #e65d5d; }
+    .live-status-chip--settling { background: var(--xj-primary-soft); color: #9a6900; }
+    .live-status-chip--settling::before { background: var(--xj-primary); }
+    .live-complete { font-size: 10px; font-weight: 750; color: var(--xj-light-muted); }
+    .live-settled-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(21, 183, 122, 0.07); border: 1px solid rgba(21, 183, 122, 0.18); }
+    .live-settled-foot > span { font-size: 12px; color: #167a54; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; line-height: 1.5; }
+    .live-settled-foot strong { color: #0f5c3f; }
+    .live-settled-link { font-size: 12px; font-weight: 800; color: var(--xj-primary-dark); white-space: nowrap; }
+    .live-settled-link:hover { text-decoration: underline; }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="xj-header">
+    <div class="xj-container">
+      <nav class="xj-nav">
+        <a href="#" class="brand">
+          <img class="brand-logo" src="caselibraryimages/mjlogo.png" alt="苗建信息">
+          <span class="brand-name">案例库</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="#" class="active">首页</a>
+          <a href="#">案例分析</a>
+          <a href="#">案例对比</a>
+          <a href="#caseTopics">案例专题</a>
+          <a href="#">收藏夹</a>
+        </div>
+
+        <div class="nav-actions">
+          <div class="user-menu" id="userMenu">
+            <button class="user-trigger" type="button" id="userTrigger" aria-expanded="false">
+              <span class="user-avatar"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+              <span class="user-meta">
+                <strong>李***</strong>
+                <span>******有限公司</span>
+              </span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+
+            <div class="user-dropdown" id="userDropdown">
+              <div class="user-dropdown-head">
+                <strong>张明</strong>
+                <span>******有限公司</span>
+              </div>
+              <div class="user-dropdown-group">
+                <button type="button" class="workbench-entry" id="userMenuWorkbench"><i class="fa-solid fa-layer-group"></i> 我的工作台</button>
+              </div>
+              <div class="user-dropdown-divider" aria-hidden="true"></div>
+              <div class="user-dropdown-group">
+                <a href="#"><i class="fa-regular fa-bookmark"></i> 我的收藏</a>
+                <a href="#"><i class="fa-regular fa-bell"></i> 我的订阅</a>
+              </div>
+              <div class="user-dropdown-divider" aria-hidden="true"></div>
+              <div class="user-dropdown-group">
+                <a href="#"><i class="fa-regular fa-user"></i> 个人中心</a>
+              </div>
+              <div class="user-dropdown-divider" aria-hidden="true"></div>
+              <button type="button" class="logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> 退出登录</button>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 智能搜索区 -->
+    <section class="hero">
+      <div class="xj-container">
+        <div class="hero-inner">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <div class="hero-badge">
+                <i class="fa-solid fa-bolt"></i>
+                舆情案例知识库
+              </div>
+
+              <h1>从案例中发现规律，让经验被快速复用</h1>
+
+              <p>
+                聚合最新舆情案例、风险类型、传播路径、处置复盘与经典对比，帮助用户快速找到可参考、可分析、可复用的案例资产。
+              </p>
+
+              <div class="search-wrap" id="searchWrap">
+                <div class="search-box">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input id="caseSearchInput" type="text" placeholder="试试：短视频投诉扩散，有哪些类似案例？" autocomplete="off">
+                  <button class="btn-xj">
+                    <i class="fa-solid fa-arrow-right d-inline d-md-none"></i>
+                    <span class="d-none d-md-inline">智能搜索</span>
+                  </button>
+                </div>
+
+                <div class="search-panel" id="searchPanel">
+                  <div class="panel-title">案例预览</div>
+                  <div class="row g-2">
+                    <div class="col-md-4">
+                      <div class="hot-search-card">
+                        <strong>某 AI 营销内容被质疑造假</strong>
+                        <span>互联网｜AI 内容｜PBI 86.3</span>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="hot-search-card">
+                        <strong>某新能源车企高管言论争议</strong>
+                        <span>汽车｜高管言论｜PBI 83.1</span>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="hot-search-card">
+                        <strong>某品牌小红书种草翻车</strong>
+                        <span>消费｜种草争议｜PBI 79.6</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="scenario-strip">
+                <div class="scenario-title">我遇到了这种情况，该看哪类案例？</div>
+                <div class="scenario-grid">
+                  <div class="scenario-card" data-scenario="投诉平台收到集中预警，需要判断是否会扩散">
+                    <i class="fa-solid fa-bell"></i>
+                    <strong>投诉平台预警</strong>
+                    <span>判断扩散风险与响应窗口</span>
+                  </div>
+                  <div class="scenario-card" data-scenario="短视频开始扩散，需要找相似传播路径案例">
+                    <i class="fa-solid fa-video"></i>
+                    <strong>短视频开始扩散</strong>
+                    <span>查看路径、节点与回应策略</span>
+                  </div>
+                  <div class="scenario-card" data-scenario="高管言论引发争议，需要参考回应口径">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <strong>高管言论争议</strong>
+                    <span>参考口径、降温与二次传播</span>
+                  </div>
+                  <div class="scenario-card" data-scenario="需要写回应稿，查找处置复盘与话术模板">
+                    <i class="fa-solid fa-file-pen"></i>
+                    <strong>需要写回应稿</strong>
+                    <span>直达复盘要点与处置模板</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="hero-heat-panel" id="heroHeatPanel">
+              <div class="hero-heat-chart-wrap">
+                <div class="chart-head hero-heat-head">
+                  <div>
+                    <div class="chart-title">案例热度分布</div>
+                    <div class="hero-heat-desc">点击图例筛选行业 · 光晕为最高 PBI 案例 · 气泡大小为互动量</div>
+                  </div>
+                  <div class="range-tabs range-tabs--compact" id="heroRangeTabs">
+                    <button class="active" data-range="7">7 天</button>
+                    <button data-range="30">30 天</button>
+                    <button data-range="90">90 天</button>
+                  </div>
+                </div>
+
+                <div class="hero-stat-grid" id="heroStatGrid">
+                  <div class="hero-stat-card">
+                    <div class="stat-label">新增案例</div>
+                    <div class="stat-value" id="statCases">52</div>
+                  </div>
+                  <div class="hero-stat-card">
+                    <div class="stat-label">升温案例</div>
+                    <div class="stat-value" id="statHeating">8</div>
+                  </div>
+                  <div class="hero-stat-card">
+                    <div class="stat-label">已复盘</div>
+                    <div class="stat-value" id="statReview">22</div>
+                  </div>
+                  <div class="hero-stat-card">
+                    <div class="stat-label">可对比</div>
+                    <div class="stat-value" id="statCompare">14</div>
+                  </div>
+                </div>
+
+                <div class="hero-scatter-stage" id="heroScatterStage">
+                  <div id="scatterChart" class="chart chart-hero-scatter"></div>
+                  <div class="hero-scatter-overlay" id="heroScatterOverlay" aria-hidden="true">
+                    <div class="scatter-popover" id="scatterPopover" hidden>
+                      <button type="button" class="scatter-popover-close" id="scatterPopoverClose" aria-label="关闭">
+                        <i class="fa-solid fa-xmark"></i>
+                      </button>
+                      <div class="scatter-popover-pbi">
+                        <strong id="scatterPopoverPbi">92</strong>
+                        <span>PBI</span>
+                      </div>
+                      <h4 class="scatter-popover-title" id="scatterPopoverTitle">某新能源汽车质量投诉</h4>
+                      <div class="case-meta scatter-popover-meta" id="scatterPopoverMeta">
+                        <span class="meta-pill">汽车</span>
+                        <span class="meta-pill">产品质量</span>
+                        <span class="meta-pill warning">高关注</span>
+                      </div>
+                      <div class="scatter-popover-trend">
+                        <div class="scatter-popover-trend-head">
+                          <span>近 7 日声量趋势</span>
+                          <span class="scatter-popover-trend-tag" id="scatterPopoverTrendTag">升温中</span>
+                        </div>
+                        <div id="scatterPopoverTrend" class="scatter-popover-trend-chart"></div>
+                      </div>
+                      <div class="scatter-popover-metrics">
+                        <div class="scatter-popover-metric">
+                          <span>声量</span>
+                          <strong id="scatterPopoverVolume">18,000</strong>
+                        </div>
+                        <div class="scatter-popover-metric">
+                          <span>互动量</span>
+                          <strong id="scatterPopoverInteract">62,000</strong>
+                        </div>
+                        <div class="scatter-popover-metric">
+                          <span>传播账号</span>
+                          <strong id="scatterPopoverAccounts">128</strong>
+                        </div>
+                      </div>
+                      <div class="scatter-popover-accounts" id="scatterPopoverAccountTags">
+                        <span>车主社群</span>
+                        <span>汽车垂类媒体</span>
+                        <span>短视频 KOL</span>
+                      </div>
+                      <p class="scatter-popover-desc" id="scatterPopoverDesc">事件由用户投诉与垂类社区讨论引发，随后经短视频平台和汽车媒体扩散。</p>
+                      <div class="scatter-popover-actions">
+                        <button type="button" class="btn-xj btn-xj-sm">查看分析</button>
+                        <button type="button" class="btn-ghost btn-ghost-sm">加入对比</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="hero-ai-line">
+                  <span class="ai-insight-label">
+                    <i class="fa-solid fa-sparkles"></i>
+                    AI 解读
+                  </span>
+                  <p class="hero-ai-summary">汽车、AI 内容两类风险本周升温，右上方高 PBI 案例集中；建议优先查看 PBI &gt; 80 且处于 48h 响应窗口内的案例。</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 正在发酵 + 与我相关 -->
+    <section class="section section-tight">
+      <div class="xj-container">
+        <div class="live-personal-grid">
+          <div class="xj-card live-feed-card">
+            <div class="section-head" style="margin-bottom: 16px;">
+              <div>
+                <h2 class="section-title" style="font-size: 22px;">正在发酵</h2>
+                <p class="section-desc">24 小时内 PBI 明显升温的案例，优先展示当前需要跟进的动态。</p>
+              </div>
+              <span class="live-badge"><span class="live-dot"></span> 实时更新</span>
+            </div>
+
+            <div class="live-feed-list" id="liveFeedList">
+              <div class="live-feed-item">
+                <div class="live-feed-time">32 分钟前</div>
+                <div class="live-feed-main">
+                  <strong>某新能源汽车质量投诉扩散事件</strong>
+                  <span>汽车｜产品质量｜投诉平台 → 短视频 → 垂类媒体</span>
+                  <div class="live-feed-status">
+                    <span class="live-status-chip live-status-chip--fermenting">发酵中</span>
+                    <span class="live-complete">分析完整度 30%</span>
+                  </div>
+                </div>
+                <div class="live-feed-delta pbi-block">
+                  <span class="pbi-label" title="舆情热度指数（Public Buzz Index）">PBI</span>
+                  <strong>92.7</strong>
+                  <span class="live-feed-change">↑ +12.4</span>
+                </div>
+              </div>
+              <div class="live-feed-item">
+                <div class="live-feed-time">1 小时前</div>
+                <div class="live-feed-main">
+                  <strong>某地产项目交付争议持续升温</strong>
+                  <span>地产｜交付争议｜业主社群 → 本地生活账号</span>
+                  <div class="live-feed-status">
+                    <span class="live-status-chip live-status-chip--fermenting">发酵中</span>
+                    <span class="live-complete">分析完整度 45%</span>
+                  </div>
+                </div>
+                <div class="live-feed-delta pbi-block">
+                  <span class="pbi-label" title="舆情热度指数（Public Buzz Index）">PBI</span>
+                  <strong>88.4</strong>
+                  <span class="live-feed-change">↑ +8.6</span>
+                </div>
+              </div>
+              <div class="live-feed-item">
+                <div class="live-feed-time">3 小时前</div>
+                <div class="live-feed-main">
+                  <strong>某消费品牌直播切片引发二次解读</strong>
+                  <span>消费｜虚假宣传｜直播切片 → 自媒体扩散</span>
+                  <div class="live-feed-status">
+                    <span class="live-status-chip live-status-chip--fermenting">发酵中</span>
+                    <span class="live-complete">分析完整度 55%</span>
+                  </div>
+                </div>
+                <div class="live-feed-delta pbi-block">
+                  <span class="pbi-label" title="舆情热度指数（Public Buzz Index）">PBI</span>
+                  <strong>84.9</strong>
+                  <span class="live-feed-change">↑ +6.2</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="live-settled-foot">
+              <span><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 本周已有 <strong>3</strong> 个案例平息并完成分析，已纳入案例库</span>
+              <a class="live-settled-link" href="#caseFlow">查看案例库 →</a>
+            </div>
+          </div>
+
+          <div class="xj-card relevant-card">
+            <h2 class="section-title" style="font-size: 22px; margin: 0;">与我相关</h2>
+            <p class="relevant-lead">选择你关注的行业，优先展示该领域近期热区案例与典型传播组合。</p>
+
+            <div class="industry-chips" id="industryChips">
+              <button type="button" class="industry-chip active" data-industry="汽车">汽车</button>
+              <button type="button" class="industry-chip" data-industry="地产">地产</button>
+              <button type="button" class="industry-chip" data-industry="消费">消费</button>
+              <button type="button" class="industry-chip" data-industry="金融">金融</button>
+              <button type="button" class="industry-chip" data-industry="互联网">互联网</button>
+            </div>
+
+            <div class="relevant-list" id="relevantList"></div>
+
+            <div class="relevant-footer">
+              <span id="relevantHint">当前热区：汽车 × 产品质量 × 短视频扩散</span>
+              <button class="btn-ghost">订阅此组合</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 案例流（合并：最新 / 复盘必读 / 精选分析 / 高影响） -->
+    <section class="section" id="caseFlow">
+      <div class="xj-container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">案例聚焦</h2>
+            <p class="section-desc">聚焦近期值得关注的已完成分析案例，可按最新、复盘、热度、影响等角度切换查看；右上角 PBI 为案例峰值舆情热度指数。</p>
+          </div>
+          <a class="btn-ghost" href="#" id="caseFlowMore">查看全部案例</a>
+        </div>
+
+        <div class="caseflow-tabs" id="caseFlowTabs" role="tablist" aria-label="案例排序维度">
+          <button type="button" class="caseflow-tab active" data-flow="latest" role="tab" aria-selected="true">最新</button>
+          <button type="button" class="caseflow-tab" data-flow="review" role="tab" aria-selected="false">复盘必读</button>
+          <button type="button" class="caseflow-tab" data-flow="featured" role="tab" aria-selected="false">热门在读</button>
+          <button type="button" class="caseflow-tab" data-flow="impact" role="tab" aria-selected="false">高影响</button>
+        </div>
+
+        <div class="caseflow-grid" id="caseFlowGrid"></div>
+      </div>
+    </section>
+
+    <!-- 4. 经典对比案例 -->
+    <section class="section" id="compareCases">
+      <div class="xj-container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">经典对比案例</h2>
+            <p class="section-desc">基于先机对比报告，识别相似案例在路径、观点、平台与首发节奏上的关键差异。</p>
+          </div>
+        </div>
+
+        <div class="compare-stage-grid">
+          <div class="compare-stage-main">
+            <div class="xj-card compare-card compare-showcase compare-showcase--viz">
+              <div class="compare-showcase-head">
+                <div class="case-meta">
+                  <span class="meta-pill warning">推荐对比</span>
+                  <span class="meta-pill">供应链风险</span>
+                  <span class="meta-pill">诉讼线 vs 质量线</span>
+                </div>
+                <h4>供应链纠纷类案例对比</h4>
+                <p class="compare-showcase-tagline">同名供应链风险 · 诉讼线 vs 质量信任线</p>
+              </div>
+
+              <div class="compare-split-events compare-split-events--compact">
+                <div class="compare-split-event compare-split-event--a">
+                  <span class="compare-split-event-label">事件 A</span>
+                  <strong title="欣旺达被索赔23亿元：动力电池供应商遭遇大客户诉讼风波">欣旺达被索赔23亿元：动力电池供应商遭遇大客户诉讼风波</strong>
+                  <div class="compare-pbi-chip compare-pbi-chip--compact">
+                    <span>PBI</span>
+                    <strong>97.5</strong>
+                    <span class="compare-rank-badge">#6</span>
+                  </div>
+                </div>
+                <div class="compare-split-vs">VS</div>
+                <div class="compare-split-event compare-split-event--b">
+                  <span class="compare-split-event-label">事件 B</span>
+                  <strong title="比亚迪供应链质量风波持续，多家零部件配套商陷入纠纷">比亚迪供应链质量风波持续，多家零部件配套商陷入纠纷</strong>
+                  <div class="compare-pbi-chip compare-pbi-chip--compact">
+                    <span>PBI</span>
+                    <strong>84.2</strong>
+                    <span class="compare-rank-badge compare-rank-badge--b">#1</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="compare-viz-grid">
+                <div class="compare-viz-cell">
+                  <div class="compare-viz-cell-head">
+                    <span>平台结构</span>
+                    <em class="compare-viz-delta">财经 Δ+12% · 社群 Δ+18%</em>
+                  </div>
+                  <div class="compare-viz-chart" id="comparePlatformChart" aria-label="平台结构对比图"></div>
+                </div>
+                <div class="compare-viz-cell">
+                  <div class="compare-viz-cell-head">
+                    <span>观点 TOP1</span>
+                    <em class="compare-viz-delta">命题分化</em>
+                  </div>
+                  <div class="compare-viz-chart" id="compareOpinionChart" aria-label="观点占比对比图"></div>
+                </div>
+                <div class="compare-viz-cell">
+                  <div class="compare-viz-cell-head">
+                    <span>首发节奏</span>
+                    <em class="compare-viz-delta compare-viz-delta--accent">B 早 6h</em>
+                  </div>
+                  <div class="compare-viz-chart" id="compareTimingChart" aria-label="首发节奏对比图"></div>
+                </div>
+              </div>
+
+              <div class="compare-report-bar compare-report-bar--slim">
+                <span class="compare-report-dims-compact">8 维度完整对照：舆论观点 · 扩散平台 · 媒体结构 · 活跃账号 · 首发时差 · 关键词 · 趋势 · AI 分析</span>
+                <div class="compare-report-actions">
+                  <a class="btn-xj" href="https://yyy777-design.github.io/ruby-xianjicontrast/" target="_blank" rel="noopener noreferrer">查看完整先机对比报告</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="compare-stage-side">
+            <div class="compare-side-panel">
+              <div class="xj-card compare-side-card compare-side-intro">
+                <div class="compare-side-card-head">
+                  <div class="compare-side-card-icon"><i class="fa-solid fa-arrows-left-right"></i></div>
+                  <div>
+                    <h5>为什么要做案例对比？</h5>
+                    <p>相似案例之间，差异往往藏在传播路径里。</p>
+                  </div>
+                </div>
+                <ul class="compare-side-points">
+                  <li><strong>看清路径</strong>同名风险，演化路径可能完全不同</li>
+                  <li><strong>识别差异</strong>平台、观点、首发节奏一图对照</li>
+                  <li><strong>复盘时机</strong>对比处置节点与回应效果</li>
+                </ul>
+              </div>
+
+              <div class="xj-card compare-side-card compare-side-dims">
+                <div class="compare-side-card-head compare-side-card-head--compact">
+                  <span class="compare-side-card-label">完整报告含 8 维度</span>
+                  <span class="compare-side-status">案例持续收录中</span>
+                </div>
+                <div class="compare-side-dim-grid">
+                  <div class="compare-side-dim-item">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>舆论观点</span>
+                    <em>TOP5 占比</em>
+                  </div>
+                  <div class="compare-side-dim-item">
+                    <i class="fa-solid fa-share-nodes"></i>
+                    <span>扩散平台</span>
+                    <em>结构差异</em>
+                  </div>
+                  <div class="compare-side-dim-item">
+                    <i class="fa-solid fa-newspaper"></i>
+                    <span>媒体结构</span>
+                    <em>类型分布</em>
+                  </div>
+                  <div class="compare-side-dim-item">
+                    <i class="fa-solid fa-user-group"></i>
+                    <span>活跃账号</span>
+                    <em>带动节点</em>
+                  </div>
+                  <div class="compare-side-dim-item">
+                    <i class="fa-solid fa-clock"></i>
+                    <span>首发时差</span>
+                    <em>节奏领先</em>
+                  </div>
+                  <div class="compare-side-dim-item">
+                    <i class="fa-solid fa-tags"></i>
+                    <span>关键词</span>
+                    <em>议题焦点</em>
+                  </div>
+                  <div class="compare-side-dim-item">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>趋势对照</span>
+                    <em>声量曲线</em>
+                  </div>
+                  <div class="compare-side-dim-item">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>AI 分析</span>
+                    <em>差异解读</em>
+                  </div>
+                </div>
+              </div>
+
+              <div class="compare-side-actions">
+                <a class="btn-xj compare-side-cta" href="https://yyy777-design.github.io/ruby-xianjicontrast/" target="_blank" rel="noopener noreferrer">选择案例发起对比</a>
+                <a class="compare-side-link" href="https://yyy777-design.github.io/ruby-xianjicontrast/" target="_blank" rel="noopener noreferrer">查看对比方法说明 <i class="fa-solid fa-arrow-right"></i></a>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. 案例专题 -->
+    <section class="section section-tight" id="caseTopics">
+      <div class="xj-container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">案例专题</h2>
+            <p class="section-desc">按主题聚合相似案例，呈现传播规律与处置参考。</p>
+          </div>
+          <button class="btn-ghost">订阅专题更新</button>
+        </div>
+
+        <div class="xj-card risk-observation-card">
+          <div class="risk-insight-grid">
+            <div class="risk-insight-tile">
+              <div class="risk-tile-top">
+                <div class="risk-tile-icon"><i class="fa-solid fa-robot"></i></div>
+              </div>
+              <h4>AI 生成内容争议</h4>
+              <p>营销素材、客服话术被质疑 AI 造假，科技自媒体参与二次解读，回应需强调真实性与来源。</p>
+            </div>
+            <div class="risk-insight-tile">
+              <div class="risk-tile-top">
+                <div class="risk-tile-icon"><i class="fa-brands fa-tiktok"></i></div>
+              </div>
+              <h4>直播切片二次传播</h4>
+              <p>直播话术被剪辑脱离语境，小红书与短视频平台联动扩散，需 24h 内补充完整上下文。</p>
+            </div>
+            <div class="risk-insight-tile">
+              <div class="risk-tile-top">
+                <div class="risk-tile-icon"><i class="fa-solid fa-user-secret"></i></div>
+              </div>
+              <h4>员工个人账号牵连品牌</h4>
+              <p>员工私人言论截图传播，舆论从个人行为延伸至企业价值观，需明确边界与处置流程。</p>
+            </div>
+          </div>
+
+          <div class="risk-observation-footer">
+            <span>专题更新：今日 14:30｜基于近 7 天 326 条案例聚合</span>
+            <button class="btn-xj" style="padding: 8px 16px; font-size: 13px;">查看专题案例</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 案例地图 -->
+    <section class="section pb-5">
+      <div class="xj-container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">案例地图</h2>
+            <p class="section-desc">按行业、平台、传播类型与传播特征快速定位案例，适合无明确搜索目标时浏览探索。</p>
+          </div>
+        </div>
+
+        <div class="xj-card case-map-card">
+          <div class="case-map-layout">
+            <div class="case-map-main">
+              <div class="case-map-tabs" id="caseMapTabs">
+                <button class="active" data-map-tab="industry">按行业</button>
+                <button data-map-tab="platform">按平台</button>
+                <button data-map-tab="type">按传播类型</button>
+                <button data-map-tab="feature">按传播特征</button>
+              </div>
+
+              <div class="case-map-body">
+                <div class="case-map-section" id="caseMapRankSection">
+                  <div class="case-map-section-head">热门排行</div>
+                  <div class="case-map-rank-list" id="caseMapRankList"></div>
+                </div>
+                <div class="case-map-section" id="caseMapChipSection">
+                  <div class="case-map-section-head">更多标签</div>
+                  <div class="case-map-chips" id="caseMapChips"></div>
+                  <button type="button" class="case-map-expand-btn" id="caseMapExpandBtn" hidden>
+                    <span id="caseMapExpandText"></span>
+                    <i class="fa-solid fa-chevron-down case-map-expand-icon"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="case-map-side" id="caseMapSide">
+              <div class="case-map-side-body">
+                <div class="case-map-side-title">
+                  <h3 id="caseMapSideTitle">探索组合推荐</h3>
+                  <span id="caseMapSideBadge"><i class="fa-solid fa-hand-pointer"></i> 待选择</span>
+                </div>
+                <p class="case-map-side-desc" id="caseMapSideDesc" hidden></p>
+
+                <div class="case-map-empty" id="caseMapEmpty">
+                  <div class="case-map-empty-icon" aria-hidden="true">
+                    <i class="fa-solid fa-compass"></i>
+                  </div>
+                  <strong class="case-map-empty-title">先选择一个标签</strong>
+                  <p class="case-map-empty-desc">
+                    <span class="case-map-empty-hint-desktop">点击左侧标签，系统将推荐相关探索组合</span>
+                    <span class="case-map-empty-hint-mobile">点击上方标签，系统将推荐相关探索组合</span>
+                  </p>
+                </div>
+
+                <div class="case-map-path-list" id="caseMapPathList" hidden></div>
+              </div>
+
+              <div class="case-map-side-footer" id="caseMapSideFooter">
+                <span id="caseMapFooterText">选择标签后，将展示相关多维组合路径</span>
+                <button type="button" class="btn-xj" id="caseMapActionBtn" hidden disabled>查看组合案例</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="xj-footer">
+    <div class="xj-container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <img class="footer-logo" src="caselibraryimages/mjlogo.png" alt="苗建信息">
+          <p class="footer-company">苗建信息科技咨询有限公司</p>
+          <p class="footer-desc">苗建信息案例库面向舆情研判与案例复用场景，汇聚典型案例、传播路径、处置复盘与对比分析，助力快速发现规律、沉淀经验。</p>
+          <p class="footer-disclaimer">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            案例内容仅供研判参考，不构成法律或决策建议。
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <h4 class="footer-links-title">产品导航</h4>
+          <ul class="footer-links-list">
+            <li><a href="#">首页</a></li>
+            <li><a href="#">案例分析</a></li>
+            <li><a href="#">案例对比</a></li>
+            <li><a href="#caseTopics">案例专题</a></li>
+            <li><a href="#">收藏夹</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-contact">
+          <h4 class="footer-contact-title">联系我们</h4>
+          <ul class="footer-contact-list">
+            <li>
+              <i class="fa-solid fa-phone" aria-hidden="true"></i>
+              <a href="tel:4008880360">400-888-0360</a>
+            </li>
+            <li>
+              <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+              <a href="mailto:service@miaojian.com">service@miaojian.com</a>
+            </li>
+            <li class="footer-address">
+              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+              <span>北京市朝阳区东四环中路远洋国际中心A座1906</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="footer-wechat">
+          <img class="footer-qrcode" src="caselibraryimages/wechat-qrcode-1.jpg" alt="苗建信息微信公众号二维码">
+          <span>扫码关注微信公众号</span>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 苗建信息科技咨询有限公司 版权所有</span>
+        <div class="footer-bottom-links">
+          <a href="#">隐私政策</a>
+          <a href="#">使用条款</a>
+          <a href="#">关于我们</a>
+        </div>
+      </div>
+
+      <div class="footer-legal">
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备00000000号-1</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="floating-tools" id="floatingTools">
+    <button type="button" class="floating-tool-btn floating-tool-btn--top is-hidden" title="回到顶部" id="toTopBtn" aria-label="回到顶部">
+      <i class="fa-solid fa-arrow-up"></i>
+    </button>
+    <button type="button" class="floating-tool-btn floating-tool-btn--workbench" title="我的工作台" id="workbenchFabBtn" aria-label="打开我的工作台" aria-expanded="false">
+      <i class="fa-solid fa-layer-group"></i>
+      <span class="floating-tool-badge" id="workbenchFabBadge" hidden>0</span>
+    </button>
+    <button type="button" class="floating-tool-btn floating-tool-btn--compare" title="案例对比" id="compareFabBtn" aria-label="案例对比">
+      <i class="fa-solid fa-code-compare"></i>
+    </button>
+  </div>
+
+  <div class="workbench-backdrop" id="workbenchBackdrop" hidden></div>
+  <aside class="workbench-drawer" id="workbenchDrawer" aria-hidden="true" aria-labelledby="workbenchDrawerTitle">
+    <div class="workbench-drawer-head">
+      <div>
+        <h3 id="workbenchDrawerTitle">我的工作台</h3>
+        <p class="workbench-drawer-desc">待读、对比篮与订阅更新，浏览过程中随时续接任务。</p>
+      </div>
+      <button type="button" class="workbench-drawer-close" id="workbenchDrawerClose" aria-label="关闭工作台">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="workbench-drawer-body" id="workbenchDrawerBody"></div>
+    <div class="workbench-drawer-foot">
+      <div class="workbench-drawer-quicklinks">
+        <a class="workbench-drawer-link" href="#" id="workbenchFavoritesLink">查看全部收藏 <i class="fa-solid fa-arrow-right"></i></a>
+        <a class="workbench-drawer-link" href="#" id="workbenchSubscriptionsLink">管理订阅 <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <a class="btn-xj workbench-drawer-full" href="#" id="workbenchFullLink">进入完整工作台</a>
+    </div>
+  </aside>
+
+  <script>
+    // -----------------------------
+    // 用户菜单
+    // -----------------------------
+    const userMenu = document.getElementById('userMenu');
+    const userTrigger = document.getElementById('userTrigger');
+    const userDropdown = document.getElementById('userDropdown');
+
+    userTrigger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const isOpen = userDropdown.classList.toggle('show');
+      userTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!userMenu.contains(event.target)) {
+        userDropdown.classList.remove('show');
+        userTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // -----------------------------
+    // 搜索浮层交互
+    // -----------------------------
+    const searchInput = document.getElementById('caseSearchInput');
+    const searchPanel = document.getElementById('searchPanel');
+    const searchWrap = document.getElementById('searchWrap');
+
+    searchInput.addEventListener('focus', () => {
+      searchPanel.classList.add('show');
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!searchWrap.contains(event.target)) {
+        searchPanel.classList.remove('show');
+      }
+    });
+
+    document.querySelectorAll('.hot-search-card').forEach(item => {
+      item.addEventListener('click', () => {
+        const text = item.innerText.trim().split('\n')[0];
+        searchInput.value = text;
+        searchPanel.classList.add('show');
+      });
+    });
+
+    document.querySelectorAll('.scenario-card').forEach(card => {
+      card.addEventListener('click', () => {
+        searchInput.value = card.dataset.scenario;
+        searchPanel.classList.add('show');
+        searchInput.focus();
+      });
+    });
+
+    // -----------------------------
+    // 与我相关 · 行业切换
+    // -----------------------------
+    const relevantData = {
+      '汽车': {
+        hint: '当前热区：汽车 × 产品质量 × 短视频扩散',
+        items: [
+          { title: '某新能源汽车质量投诉扩散', desc: '投诉平台首发，短视频与垂类媒体连续跟进', score: '92.7' },
+          { title: '某车企高管言论引发争议', desc: '社交平台快速升温，需关注二次解读', score: '83.1' },
+          { title: '某品牌售后体系遭集中质疑', desc: '车主社群参与度高，个案升级为体系讨论', score: '79.8' }
+        ]
+      },
+      '地产': {
+        hint: '当前热区：地产 × 交付争议 × 社群聚集',
+        items: [
+          { title: '某地产项目交付争议升温', desc: '业主社群 → 本地生活账号 → 区域媒体', score: '88.4' },
+          { title: '某楼盘交付质量问题讨论', desc: '现场图片与短视频传播较快', score: '76.5' },
+          { title: '某项目延期引发业主维权', desc: '典型区域性扩散，复盘完整度 92%', score: '72.3' }
+        ]
+      },
+      '消费': {
+        hint: '当前热区：消费 × 直播争议 × 二次传播',
+        items: [
+          { title: '某消费品牌直播切片二次解读', desc: '直播话术被剪辑，自媒体扩散明显', score: '84.9' },
+          { title: '某品牌小红书种草翻车', desc: '种草内容与体验落差引发讨论', score: '79.6' },
+          { title: '某餐饮品牌食品安全投诉', desc: '消费者曝光 → 评论区情绪聚集', score: '73.1' }
+        ]
+      },
+      '金融': {
+        hint: '当前热区：金融 × 合规处罚 × 财经媒体',
+        items: [
+          { title: '某金融机构合规处罚舆情', desc: '监管公告 → 财经媒体 → 投资者社群', score: '81.2' },
+          { title: '某银行理财产品争议', desc: '投资者社群二次讨论，信任风险突出', score: '74.8' },
+          { title: '某保险机构服务投诉案例', desc: '投诉平台聚集，扩散节奏相对平缓', score: '68.4' }
+        ]
+      },
+      '互联网': {
+        hint: '当前热区：互联网 × AI 内容 × 科技自媒体',
+        items: [
+          { title: '某 AI 营销内容被质疑造假', desc: '科技自媒体参与二次解读，增速 +42%', score: '86.3' },
+          { title: '某平台算法推荐争议', desc: '用户隐私与价值观讨论交织', score: '77.2' },
+          { title: '某员工个人账号牵连品牌', desc: '个人言论截图引发企业价值观讨论', score: '78.5' }
+        ]
+      }
+    };
+
+    function renderRelevant(industry = '汽车') {
+      const data = relevantData[industry];
+      if (!data) return;
+
+      document.getElementById('relevantHint').innerText = data.hint;
+      document.getElementById('relevantList').innerHTML = data.items.map(item => `
+        <div class="relevant-item">
+          <div class="relevant-item-top">
+            <strong>${item.title}</strong>
+            <div class="relevant-item-score pbi-block">
+              <span class="pbi-label" title="舆情热度指数（Public Buzz Index）">PBI</span>
+              <strong>${item.score}</strong>
+            </div>
+          </div>
+          <p>${item.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('#industryChips .industry-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#industryChips .industry-chip').forEach(btn => btn.classList.remove('active'));
+        chip.classList.add('active');
+        renderRelevant(chip.dataset.industry);
+      });
+    });
+
+    renderRelevant('汽车');
+
+    // -----------------------------
+    // ECharts 初始化
+    // -----------------------------
+    const scatterChartEl = document.getElementById('scatterChart');
+    const scatterChart = echarts.init(scatterChartEl);
+    const scatterPopover = document.getElementById('scatterPopover');
+    const heroScatterStage = document.getElementById('heroScatterStage');
+    const heroScatterOverlay = document.getElementById('heroScatterOverlay');
+    let profileCoordChart = null;
+    let profilePortraitReady = false;
+    const compareHighlightCharts = [];
+    let compareChartsReady = false;
+    let scatterPopoverVisible = false;
+    let scatterTrendChart = null;
+
+    const scatterIndustryColorMap = {
+      '房地产': '#e67e57',
+      '互联网': '#5b7cfa',
+      '教育': '#9b7eed',
+      '保险': '#4eafad',
+      '汽车': '#3d8bfd',
+      '旅游': '#2fbf89',
+      '食品': '#f5a623',
+      '财经': '#7b8798',
+      '能源': '#b86bd4',
+      '游戏': '#ff7da8',
+      '工业': '#8494a7',
+      '医疗': '#22b07d'
+    };
+
+    const scatterIndustryList = Object.keys(scatterIndustryColorMap);
+
+    const scatterAccountMap = {
+      '房地产': ['业主社群', '本地生活号', '区域媒体'],
+      '互联网': ['科技自媒体', '职场博主', '社交平台 KOL'],
+      '教育': ['家长社群', '教育博主', '本地资讯号'],
+      '保险': ['投资者社群', '财经博主', '投诉平台用户'],
+      '汽车': ['车主社群', '汽车垂类媒体', '短视频 KOL'],
+      '旅游': ['游客账号', '旅行 KOL', '本地生活号'],
+      '食品': ['消费者账号', '美食博主', '评论区 KOC'],
+      '财经': ['财经媒体', '投资者社群', '行业自媒体'],
+      '能源': ['行业媒体', '环保组织账号', '财经解读号'],
+      '游戏': ['玩家社群', '游戏 UP 主', '论坛讨论区'],
+      '工业': ['行业媒体', '供应链观察者', '财经自媒体'],
+      '医疗': ['患者社群', '健康科普号', '本地媒体']
+    };
+
+    const scatterTrendLabelMap = {
+      '高关注': '持续高位',
+      '升温中': '快速升温',
+      '观察中': '平稳观察',
+      '已回落': '逐步回落'
+    };
+
+    const scatterDataMap = {
+      7: [
+        ['07-01', 58, 3200, '某房产项目交付争议', '房地产', '观察中'],
+        ['07-01', 71, 8400, '某 AI 产品争议发酵', '互联网', '升温中'],
+        ['07-02', 64, 4300, '某培训机构退费舆情', '教育', '观察中'],
+        ['07-02', 78, 9800, '某保险公司理赔争议', '保险', '升温中'],
+        ['07-03', 92, 18000, '某新能源汽车质量投诉', '汽车', '高关注'],
+        ['07-03', 55, 2900, '某景区服务体验争议', '旅游', '已回落'],
+        ['07-04', 69, 6600, '某餐饮食品安全投诉', '食品', '观察中'],
+        ['07-04', 83, 13400, '某银行理财违约争议', '财经', '升温中'],
+        ['07-05', 61, 4000, '某能源企业环保处罚', '能源', '观察中'],
+        ['07-05', 76, 9100, '某手游抽卡机制争议', '游戏', '升温中'],
+        ['07-06', 74, 8100, '某装备制造企业停产舆情', '工业', '观察中'],
+        ['07-06', 87, 15200, '某三甲医院服务争议', '医疗', '高关注'],
+        ['07-06', 80, 12100, '某互联网平台算法争议', '互联网', '升温中'],
+        ['07-05', 85, 14600, '某汽车品牌公关危机', '汽车', '高关注']
+      ],
+      30: [
+        ['06-07', 48, 2500, '某教育机构退费争议', '教育', '已回落'],
+        ['06-09', 66, 5800, '某楼盘精装质量争议', '房地产', '观察中'],
+        ['06-11', 74, 7600, '某 AI 营销内容被质疑', '互联网', '升温中'],
+        ['06-13', 77, 9900, '某车企售后投诉升级', '汽车', '升温中'],
+        ['06-15', 59, 3600, '某险企拒赔案例扩散', '保险', '观察中'],
+        ['06-16', 88, 16200, '某地产交付集体维权', '房地产', '高关注'],
+        ['06-18', 54, 3700, '某景区票价争议', '旅游', '已回落'],
+        ['06-20', 72, 7200, '某零食品牌添加剂争议', '食品', '观察中'],
+        ['06-22', 81, 11800, '某证券公司合规处罚', '财经', '升温中'],
+        ['06-24', 68, 6100, '某风电项目环评争议', '能源', '观察中'],
+        ['06-25', 79, 10500, '某游戏停服补偿争议', '游戏', '升温中'],
+        ['06-27', 91, 21200, '某新能源汽车质量投诉', '汽车', '高关注'],
+        ['06-28', 63, 4800, '某制造企业劳资纠纷', '工业', '观察中'],
+        ['06-29', 84, 13900, '某互联网大厂裁员传闻', '互联网', '升温中'],
+        ['06-30', 76, 9200, '某医疗广告合规争议', '医疗', '观察中'],
+        ['07-02', 82, 12800, '某保险销售误导舆情', '保险', '升温中'],
+        ['07-04', 86, 15500, '某食品企业标签争议', '食品', '高关注'],
+        ['07-06', 73, 8700, '某旅游平台退改规则争议', '旅游', '观察中']
+      ],
+      90: [
+        ['04-08', 42, 1700, '某景区服务投诉', '旅游', '已回落'],
+        ['04-12', 57, 3500, '某门店食品安全投诉', '食品', '观察中'],
+        ['04-18', 63, 4200, '某在线教育退费潮', '教育', '观察中'],
+        ['04-22', 73, 7900, '某车主维权案例扩散', '汽车', '升温中'],
+        ['05-02', 82, 12100, '某地产交付争议升温', '房地产', '高关注'],
+        ['05-08', 68, 6800, '某手游未成年人充值争议', '游戏', '观察中'],
+        ['05-11', 71, 7400, '某能源项目污染质疑', '能源', '升温中'],
+        ['05-15', 66, 5600, '某保险产品条款争议', '保险', '观察中'],
+        ['05-19', 76, 9700, '某装备供应商合同纠纷', '工业', '观察中'],
+        ['05-22', 79, 10900, '某互联网平台数据争议', '互联网', '升温中'],
+        ['05-26', 88, 17100, '某汽车质量投诉持续发酵', '汽车', '高关注'],
+        ['06-01', 62, 4900, '某金融机构理财亏损争议', '财经', '观察中'],
+        ['06-08', 74, 8200, '某医院医疗纠纷舆情', '医疗', '升温中'],
+        ['06-12', 70, 7500, '某食品品牌直播宣传争议', '食品', '观察中'],
+        ['06-18', 85, 14800, '某房地产企业债务舆情', '财经', '高关注'],
+        ['06-22', 77, 9800, '某工业产品召回争议', '工业', '升温中'],
+        ['06-26', 83, 13600, '某教育品牌校区关闭争议', '教育', '升温中'],
+        ['06-29', 84, 15100, '某地产项目维权再发酵', '房地产', '升温中'],
+        ['07-01', 69, 6400, '某旅游平台大数据杀熟质疑', '旅游', '观察中'],
+        ['07-03', 90, 20500, '某游戏公司劳动纠纷舆情', '游戏', '高关注'],
+        ['07-05', 81, 12500, '某能源央企项目延期争议', '能源', '观察中'],
+        ['07-06', 87, 15800, '某互联网医疗合规处罚', '医疗', '高关注']
+      ]
+    };
+
+    const statMap = {
+      7: {
+        cases: 52,
+        heating: 8,
+        review: 22,
+        compare: 14
+      },
+      30: {
+        cases: 156,
+        heating: 24,
+        review: 71,
+        compare: 48
+      },
+      90: {
+        cases: 348,
+        heating: 46,
+        review: 196,
+        compare: 102
+      }
+    };
+
+    let currentRange = '7';
+    let selectedPointIndex = 0;
+    let scatterLegendSelected = {};
+    const SCATTER_FOCUS_SERIES_NAME = '__focus__';
+
+    function getTopCaseIndex(range) {
+      const data = scatterDataMap[range] || [];
+      if (!data.length) return 0;
+      return data.reduce((maxIndex, item, index, arr) => {
+        return item[1] > arr[maxIndex][1] ? index : maxIndex;
+      }, 0);
+    }
+
+    function getCaseDetail(item, index) {
+      const status = item[5];
+      const industry = item[4];
+      const title = item[3];
+      const pbi = item[1];
+      const interact = item[2];
+      const volume = Math.round(interact * (pbi >= 85 ? 0.84 : pbi >= 70 ? 0.72 : 0.62));
+
+      const duration = Math.max(3, Math.min(15, Math.round(pbi / 9 + index)));
+
+      const riskTypeMap = {
+        '房地产': '交付争议',
+        '互联网': title.includes('AI') ? 'AI 内容' : '平台争议',
+        '教育': '退费争议',
+        '保险': '理赔争议',
+        '汽车': '产品质量',
+        '旅游': '服务投诉',
+        '食品': '食品安全',
+        '财经': '合规处罚',
+        '能源': '环保合规',
+        '游戏': '运营争议',
+        '工业': '供应链纠纷',
+        '医疗': '服务争议'
+      };
+
+      const descMap = {
+        '房地产': '事件由业主集中反馈引发，经社群传播、本地生活账号和区域媒体扩散，舆论焦点集中在交付质量、沟通效率与责任回应。',
+        '互联网': '事件由产品体验或公开表达引发，科技自媒体与社交平台快速介入，讨论容易从单点问题扩展至行业信任。',
+        '教育': '事件由用户退费诉求或服务体验引发，家长社群传播带动讨论，风险点集中在合同承诺、服务兑现与沟通机制。',
+        '保险': '事件由理赔争议或销售误导触发，财经媒体和投诉平台参与传播，舆论焦点集中在合规销售与客户权益。',
+        '汽车': '事件由用户投诉与垂类社区讨论引发，随后经短视频平台和汽车媒体扩散，舆论焦点从单一问题转向品牌服务与信任讨论。',
+        '旅游': '事件由游客体验反馈引发，本地媒体和生活类账号参与传播，舆论焦点集中在服务体验、收费合理性与现场管理。',
+        '食品': '事件由消费者体验反馈或产品质量质疑触发，短视频与评论区快速放大，后续讨论逐渐延伸到品牌承诺与监管关注。',
+        '财经': '事件由监管信息、理财亏损或合规问题引发，财经媒体和投资者社群参与讨论，风险点集中在合规管理与公众信任。',
+        '能源': '事件由环保处罚、项目延期或生产事故引发，行业媒体与财经自媒体参与解读，讨论重点集中在合规与项目责任。',
+        '游戏': '事件由运营策略、劳动纠纷或未成年人保护议题引发，玩家社群与游戏 UP 主快速扩散，评论区情绪容易聚集。',
+        '工业': '事件由合作方争议、停产或供应链问题引发，行业媒体和财经自媒体参与解读，讨论重点集中在履约与品牌连带影响。',
+        '医疗': '事件由患者体验、医疗纠纷或广告合规问题引发，健康科普号与本地媒体跟进，舆论焦点集中在服务质量与信任。'
+      };
+
+      const pathMap = {
+        '房地产': '业主社群 → 短视频平台 → 本地生活账号 → 区域媒体',
+        '互联网': '用户反馈 → 社交平台 → 科技自媒体 → 媒体跟进',
+        '教育': '用户投诉 → 家长社群 → 本地平台 → 消费维权账号',
+        '保险': '投诉平台 → 财经媒体 → 投资者社群 → 自媒体解读',
+        '汽车': '投诉平台 → 车主社群 → 短视频平台 → 汽车垂类媒体',
+        '旅游': '游客反馈 → 本地生活平台 → 短视频账号 → 区域媒体',
+        '食品': '消费者曝光 → 短视频平台 → 评论区扩散 → 监管关注',
+        '财经': '监管信息 → 财经媒体 → 投资者社群 → 自媒体解读',
+        '能源': '现场信息 → 行业媒体 → 环保讨论 → 财经解读',
+        '游戏': '玩家社群 → 游戏 UP 主 → 论坛讨论 → 社交媒体',
+        '工业': '合作方信息 → 行业媒体 → 财经自媒体 → 供应链讨论',
+        '医疗': '患者反馈 → 健康社群 → 科普账号 → 本地媒体'
+      };
+
+      const trendPatternMap = {
+        '高关注': [0.28, 0.46, 0.72, 0.92, 1, 0.94, 0.88],
+        '升温中': [0.18, 0.32, 0.54, 0.76, 0.94, 1, 0.86],
+        '观察中': [0.42, 0.48, 0.52, 0.56, 0.54, 0.5, 0.48],
+        '已回落': [0.92, 0.84, 0.72, 0.58, 0.44, 0.34, 0.28]
+      };
+
+      const peakVolume = Math.max(volume, Math.round(interact * 0.018));
+      const baseVolume = Math.max(80, Math.round(peakVolume * 0.22));
+      const pattern = trendPatternMap[status] || trendPatternMap['观察中'];
+      const patternOffset = index % 3;
+      const volumeTrend = pattern.map((ratio, pointIndex) => {
+        const shifted = pattern[(pointIndex + patternOffset) % pattern.length];
+        return Math.round(baseVolume + (peakVolume - baseVolume) * shifted);
+      });
+      const accounts = Math.max(18, Math.round(interact / 720 + pbi * 0.85));
+      const accountTags = scatterAccountMap[industry] || ['社交平台 KOL', '垂类媒体', '用户讨论账号'];
+
+      return {
+        title,
+        pbi,
+        industry,
+        riskType: riskTypeMap[industry] || '综合风险',
+        status,
+        volume,
+        interact,
+        duration,
+        accounts,
+        accountTags,
+        volumeTrend,
+        trendLabel: scatterTrendLabelMap[status] || '平稳观察',
+        desc: descMap[industry] || '事件在多个平台出现讨论，舆论焦点随媒体和用户参与不断变化，需要持续关注后续回应与扩散趋势。',
+        path: pathMap[industry] || '首发信息 → 社交平台 → 媒体跟进 → 用户讨论'
+      };
+    }
+
+    function buildTrendChartColor(industry) {
+      return scatterIndustryColorMap[industry] || '#4b7bec';
+    }
+
+    function renderScatterTrendChart(detail) {
+      const trendEl = document.getElementById('scatterPopoverTrend');
+      if (!trendEl) return;
+
+      if (!scatterTrendChart) {
+        scatterTrendChart = echarts.init(trendEl);
+      }
+
+      const lineColor = buildTrendChartColor(detail.industry);
+      const labels = ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'D-1', '今日'];
+
+      scatterTrendChart.setOption({
+        animationDuration: 280,
+        grid: {
+          top: 4,
+          right: 4,
+          bottom: 2,
+          left: 2
+        },
+        xAxis: {
+          type: 'category',
+          boundaryGap: false,
+          show: false,
+          data: labels
+        },
+        yAxis: {
+          type: 'value',
+          show: false,
+          scale: true
+        },
+        series: [
+          {
+            type: 'line',
+            smooth: true,
+            symbol: 'none',
+            lineStyle: {
+              width: 2,
+              color: lineColor
+            },
+            areaStyle: {
+              opacity: 0.22,
+              color: lineColor
+            },
+            data: detail.volumeTrend
+          }
+        ]
+      }, true);
+
+      requestAnimationFrame(() => scatterTrendChart.resize());
+    }
+
+    function formatNumber(num) {
+      return Number(num).toLocaleString();
+    }
+
+    function getStatusClass(status) {
+      if (status === '高关注') return 'warning';
+      if (status === '升温中') return 'warning';
+      return '';
+    }
+
+    function updateScatterPopover(range, index) {
+      const item = scatterDataMap[range][index];
+      const detail = getCaseDetail(item, index);
+      const statusClass = getStatusClass(detail.status);
+
+      document.getElementById('scatterPopoverTitle').innerText = detail.title;
+      document.getElementById('scatterPopoverPbi').innerText = detail.pbi;
+      document.getElementById('scatterPopoverDesc').innerText = detail.desc;
+      document.getElementById('scatterPopoverVolume').innerText = formatNumber(detail.volume);
+      document.getElementById('scatterPopoverInteract').innerText = formatNumber(detail.interact);
+      document.getElementById('scatterPopoverAccounts').innerText = formatNumber(detail.accounts);
+      document.getElementById('scatterPopoverTrendTag').innerText = detail.trendLabel;
+      document.getElementById('scatterPopoverAccountTags').innerHTML = detail.accountTags
+        .map(tag => `<span>${tag}</span>`)
+        .join('');
+      document.getElementById('scatterPopoverMeta').innerHTML = `
+        <span class="meta-pill">${detail.industry}</span>
+        <span class="meta-pill">${detail.riskType}</span>
+        <span class="meta-pill ${statusClass}">${detail.status}</span>
+      `;
+
+      return detail;
+    }
+
+    function closeScatterPopover() {
+      scatterPopover.hidden = true;
+      scatterPopoverVisible = false;
+      heroScatterOverlay.setAttribute('aria-hidden', 'true');
+      heroScatterStage.classList.remove('is-popover-open');
+      scatterChart.dispatchAction({ type: 'hideTip' });
+    }
+
+    function positionScatterPopover(params) {
+      const overlayRect = heroScatterOverlay.getBoundingClientRect();
+      const chartRect = scatterChartEl.getBoundingClientRect();
+      let anchorX;
+      let anchorY;
+
+      if (params && params.event) {
+        anchorX = params.event.clientX - overlayRect.left;
+        anchorY = params.event.clientY - overlayRect.top;
+      } else {
+        const focusSeriesIndex = getScatterFocusSeriesIndex();
+        const focusPoint = scatterDataMap[currentRange][selectedPointIndex];
+        if (focusSeriesIndex >= 0) {
+          const pixel = scatterChart.convertToPixel(
+            { seriesIndex: focusSeriesIndex, dataIndex: 0 },
+            focusPoint
+          );
+          anchorX = pixel[0] + (chartRect.left - overlayRect.left);
+          anchorY = pixel[1] + (chartRect.top - overlayRect.top);
+        } else {
+          anchorX = chartRect.width / 2;
+          anchorY = chartRect.height / 2;
+        }
+      }
+
+      scatterPopover.hidden = false;
+      scatterPopoverVisible = true;
+      heroScatterOverlay.setAttribute('aria-hidden', 'false');
+      heroScatterStage.classList.add('is-popover-open');
+
+      const popoverWidth = scatterPopover.offsetWidth || 288;
+      const popoverHeight = scatterPopover.offsetHeight || 320;
+      const overlayWidth = heroScatterOverlay.clientWidth;
+      const overlayHeight = heroScatterOverlay.clientHeight;
+      const gap = 14;
+      let left = anchorX + gap;
+      let top = anchorY - popoverHeight / 2;
+
+      if (left + popoverWidth > overlayWidth - 8) {
+        left = anchorX - popoverWidth - gap;
+      }
+      if (left < 8) left = 8;
+      if (top < 8) top = 8;
+      if (top + popoverHeight > overlayHeight - 8) {
+        top = overlayHeight - popoverHeight - 8;
+      }
+
+      scatterPopover.style.left = left + 'px';
+      scatterPopover.style.top = top + 'px';
+
+      if (scatterTrendChart) {
+        requestAnimationFrame(() => scatterTrendChart.resize());
+      }
+    }
+
+    function openScatterPopover(range, index, params) {
+      selectedPointIndex = index;
+      const detail = updateScatterPopover(range, index);
+      scatterChart.dispatchAction({ type: 'hideTip' });
+      renderScatter(range);
+      requestAnimationFrame(() => {
+        positionScatterPopover(params);
+        renderScatterTrendChart(detail);
+      });
+    }
+
+    function updateOverviewStats(range) {
+      const stat = statMap[range];
+      document.getElementById('statCases').innerText = stat.cases;
+      document.getElementById('statHeating').innerText = stat.heating;
+      document.getElementById('statReview').innerText = stat.review;
+      document.getElementById('statCompare').innerText = stat.compare;
+    }
+
+    function getIndustryColor(industry) {
+      return scatterIndustryColorMap[industry] || '#8a91a0';
+    }
+
+    function hexToRgba(hex, alpha) {
+      const normalized = hex.replace('#', '');
+      const r = parseInt(normalized.slice(0, 2), 16);
+      const g = parseInt(normalized.slice(2, 4), 16);
+      const b = parseInt(normalized.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getIndustryShadowColor(industry, alpha) {
+      return hexToRgba(getIndustryColor(industry), alpha);
+    }
+
+    function getScatterXCategories(data) {
+      return [...new Set(data.map(item => item[0]))].sort();
+    }
+
+    function getScatterDensityMeta(count) {
+      if (count > 16) return { level: 'dense', sizeDivisor: 480, minSize: 5, maxSize: 18, baseOpacity: 0.72, shadowAlpha: 0.18 };
+      if (count > 8) return { level: 'medium', sizeDivisor: 540, minSize: 7, maxSize: 22, baseOpacity: 0.8, shadowAlpha: 0.26 };
+      return { level: 'light', sizeDivisor: 620, minSize: 9, maxSize: 28, baseOpacity: 0.88, shadowAlpha: 0.32 };
+    }
+
+    function calcScatterSymbolSize(raw, densityMeta, { focus = false } = {}) {
+      const baseSize = Math.max(
+        densityMeta.minSize,
+        Math.min(densityMeta.maxSize, raw[2] / densityMeta.sizeDivisor)
+      );
+      return focus ? baseSize + 3 : baseSize;
+    }
+
+    function getScatterPointStyle(industry, densityMeta) {
+      return {
+        color: getIndustryColor(industry),
+        opacity: densityMeta.baseOpacity,
+        borderColor: 'rgba(255, 255, 255, 0.92)',
+        borderWidth: 1.5,
+        shadowBlur: densityMeta.level === 'dense' ? 6 : 10,
+        shadowOffsetX: 0,
+        shadowOffsetY: 2,
+        shadowColor: getIndustryShadowColor(industry, densityMeta.shadowAlpha)
+      };
+    }
+
+    function getFocusPointStyle(industry) {
+      return {
+        color: getIndustryColor(industry),
+        opacity: 0.98,
+        borderColor: '#fff',
+        borderWidth: 2,
+        shadowBlur: 18,
+        shadowOffsetX: 0,
+        shadowOffsetY: 4,
+        shadowColor: getIndustryShadowColor(industry, 0.58)
+      };
+    }
+
+    function getScatterItemIndex(item) {
+      return scatterDataMap[currentRange].findIndex(row => (
+        row[0] === item[0] && row[1] === item[1] && row[3] === item[3]
+      ));
+    }
+
+    function getScatterLegendSelected(range) {
+      const industriesInData = [...new Set((scatterDataMap[range] || []).map(item => item[4]))];
+      const selected = {};
+
+      industriesInData.forEach(industry => {
+        selected[industry] = scatterLegendSelected[industry] !== false;
+      });
+
+      return selected;
+    }
+
+    function buildScatterMarkLine() {
+      return {
+        silent: true,
+        symbol: 'none',
+        lineStyle: {
+          color: 'rgba(230, 93, 93, 0.22)',
+          type: 'dashed',
+          width: 1
+        },
+        label: {
+          show: true,
+          formatter: '高关注线 80',
+          color: '#b56a6a',
+          fontSize: 9,
+          fontWeight: 700,
+          position: 'insideEndTop'
+        },
+        data: [{ yAxis: 80 }]
+      };
+    }
+
+    function buildScatterSeries(range) {
+      const data = scatterDataMap[range];
+      const densityMeta = getScatterDensityMeta(data.length);
+      const focusItem = data[selectedPointIndex];
+      const focusIndustry = focusItem ? focusItem[4] : null;
+      const legendSelected = getScatterLegendSelected(range);
+      const grouped = {};
+
+      data.forEach((item, index) => {
+        if (index === selectedPointIndex) return;
+        const industry = item[4];
+        if (!grouped[industry]) grouped[industry] = [];
+        grouped[industry].push({
+          value: item,
+          itemStyle: getScatterPointStyle(industry, densityMeta)
+        });
+      });
+
+      const legendData = scatterIndustryList.filter(industry => grouped[industry]?.length);
+      const industrySeries = legendData.map((industry, index) => ({
+        name: industry,
+        type: 'scatter',
+        z: 2,
+        data: grouped[industry],
+        symbolSize: function(pointData) {
+          const raw = pointData.value || pointData;
+          return calcScatterSymbolSize(raw, densityMeta);
+        },
+        itemStyle: {
+          color: getIndustryColor(industry)
+        },
+        emphasis: {
+          scale: 1.12,
+          focus: 'self',
+          itemStyle: {
+            borderColor: '#fff',
+            borderWidth: 2,
+            shadowBlur: 14,
+            shadowOffsetY: 3,
+            opacity: 0.98
+          }
+        },
+        markLine: index === 0 ? buildScatterMarkLine() : undefined
+      }));
+
+      const series = [...industrySeries];
+      const focusVisible = focusItem && legendSelected[focusIndustry] !== false;
+
+      if (focusVisible) {
+        series.push({
+          name: SCATTER_FOCUS_SERIES_NAME,
+          type: 'effectScatter',
+          z: 3,
+          data: [{ value: focusItem, itemStyle: getFocusPointStyle(focusIndustry) }],
+          symbolSize: calcScatterSymbolSize(focusItem, densityMeta, { focus: true }),
+          showEffectOn: 'render',
+          rippleEffect: {
+            brushType: 'stroke',
+            scale: densityMeta.level === 'dense' ? 2.3 : 2.7,
+            period: 3,
+            number: 3,
+            color: getIndustryColor(focusIndustry)
+          },
+          emphasis: {
+            scale: 1.08
+          },
+          tooltip: {
+            show: true
+          }
+        });
+      }
+
+      return {
+        densityMeta,
+        focusItem,
+        legendData,
+        legendSelected,
+        series,
+        xCategories: getScatterXCategories(data),
+        isCompactRange: getScatterXCategories(data).length > 8 || data.length > 12
+      };
+    }
+
+    function resolveScatterClickIndex(params) {
+      const d = params.data.value || params.data;
+      const index = getScatterItemIndex(d);
+      return index === -1 ? params.dataIndex : index;
+    }
+
+    function renderScatter(range = '7') {
+      const {
+        densityMeta,
+        focusItem,
+        legendData,
+        legendSelected,
+        series,
+        xCategories,
+        isCompactRange
+      } = buildScatterSeries(range);
+
+      const option = {
+        color: scatterIndustryList.map(industry => getIndustryColor(industry)),
+        legend: {
+          type: 'scroll',
+          bottom: 0,
+          left: 'center',
+          width: '96%',
+          orient: 'horizontal',
+          itemWidth: 8,
+          itemHeight: 8,
+          itemGap: 10,
+          icon: 'circle',
+          textStyle: {
+            fontSize: 10,
+            color: '#8a91a0',
+            fontWeight: 600
+          },
+          pageIconSize: 10,
+          pageTextStyle: {
+            fontSize: 9,
+            color: '#8a91a0'
+          },
+          data: legendData,
+          selected: legendSelected
+        },
+        grid: {
+          top: 14,
+          right: 12,
+          bottom: isCompactRange ? 78 : 58,
+          left: 36
+        },
+        tooltip: {
+          trigger: 'item',
+          backgroundColor: 'rgba(31,38,51,0.92)',
+          borderWidth: 0,
+          padding: 10,
+          textStyle: {
+            color: '#fff',
+            fontSize: 12
+          },
+          formatter: function(params) {
+            const d = params.data.value || params.data;
+            const status = d[5];
+            return `
+              <div style="font-weight:800;margin-bottom:4px;">${d[3]}</div>
+              <div>PBI：${d[1]} · ${d[4]} · ${status}</div>
+              <div style="margin-top:4px;color:#ffd37b;">点击查看案例</div>
+            `;
+          }
+        },
+        xAxis: {
+          type: 'category',
+          boundaryGap: true,
+          axisLine: {
+            lineStyle: {
+              color: '#e5e8ee'
+            }
+          },
+          axisLabel: {
+            color: '#8a91a0',
+            fontSize: 10,
+            interval: isCompactRange ? 1 : 0,
+            rotate: isCompactRange ? 40 : 0
+          },
+          axisTick: {
+            show: false
+          },
+          data: xCategories
+        },
+        yAxis: {
+          type: 'value',
+          name: 'PBI',
+          nameTextStyle: {
+            color: '#8a91a0',
+            fontSize: 10,
+            padding: [0, 0, 0, -4]
+          },
+          min: 30,
+          max: 100,
+          splitLine: {
+            lineStyle: {
+              color: '#edf0f4',
+              type: 'dashed'
+            }
+          },
+          axisLabel: {
+            color: '#8a91a0',
+            fontSize: 10
+          }
+        },
+        series
+      };
+
+      scatterChart.setOption(option, true);
+    }
+
+    function getScatterFocusSeriesIndex() {
+      const option = scatterChart.getOption();
+      const seriesList = option.series || [];
+      return seriesList.findIndex(item => item.name === SCATTER_FOCUS_SERIES_NAME);
+    }
+
+    // -----------------------------
+    // 行业风险画像
+    // -----------------------------
+    const profilePortraitState = {
+      dim: 'industry',
+      rank: 'impact',
+      filter: null
+    };
+
+    const profileDimLabels = {
+      industry: '行业',
+      risk: '风险类型',
+      platform: '平台'
+    };
+
+    const profileDimData = {
+      industry: [
+        { name: '汽车', spread: 82, pbi: 89, count: 14, color: '#3d8bfd' },
+        { name: '互联网', spread: 76, pbi: 84, count: 11, color: '#5b7cfa' },
+        { name: '房地产', spread: 68, pbi: 81, count: 9, color: '#e67e57' },
+        { name: '医疗', spread: 61, pbi: 86, count: 7, color: '#22b07d' },
+        { name: '食品', spread: 58, pbi: 72, count: 8, color: '#f5a623' },
+        { name: '财经', spread: 55, pbi: 78, count: 6, color: '#7b8798' },
+        { name: '游戏', spread: 71, pbi: 77, count: 5, color: '#ff7da8' },
+        { name: '教育', spread: 42, pbi: 69, count: 5, color: '#9b7eed' },
+        { name: '保险', spread: 47, pbi: 74, count: 4, color: '#4eafad' },
+        { name: '旅游', spread: 39, pbi: 58, count: 4, color: '#2fbf89' }
+      ],
+      risk: [
+        { name: '产品质量', spread: 79, pbi: 87, count: 16, color: '#e65d5d' },
+        { name: '交付争议', spread: 63, pbi: 82, count: 10, color: '#f6ab00' },
+        { name: '高管言论', spread: 58, pbi: 76, count: 8, color: '#4b7bec' },
+        { name: 'AI 内容争议', spread: 74, pbi: 85, count: 9, color: '#5b7cfa' },
+        { name: '直播切片传播', spread: 81, pbi: 73, count: 7, color: '#ff7da8' },
+        { name: '合规处罚', spread: 52, pbi: 79, count: 6, color: '#7b8798' },
+        { name: '服务投诉', spread: 66, pbi: 68, count: 11, color: '#22b07d' }
+      ],
+      platform: [
+        { name: '短视频', spread: 88, pbi: 81, count: 18, color: '#ff7da8' },
+        { name: '微博', spread: 72, pbi: 76, count: 12, color: '#e65d5d' },
+        { name: '小红书', spread: 69, pbi: 71, count: 10, color: '#f6ab00' },
+        { name: '投诉平台', spread: 51, pbi: 83, count: 8, color: '#4b7bec' },
+        { name: '业主社群', spread: 44, pbi: 78, count: 7, color: '#e67e57' },
+        { name: '财经媒体', spread: 57, pbi: 74, count: 6, color: '#7b8798' }
+      ]
+    };
+
+    const profileCasePool = [
+      {
+        title: '某新能源汽车品牌虚假宣传事件分析',
+        score: 98.5,
+        riskScore: 96.2,
+        surge: 42,
+        tags: ['高热爆发', '消费者权益'],
+        reason: '24 小时内多平台声量快速攀升，短视频与投诉平台联动扩散。',
+        industry: '汽车',
+        risk: '产品质量',
+        platform: '短视频'
+      },
+      {
+        title: '某互联网公司裁员舆情传播报告',
+        score: 92.3,
+        riskScore: 88.6,
+        surge: 36,
+        tags: ['劳务争议', '脉脉首发'],
+        reason: '员工爆料集中出现，脉脉与微博讨论同步升温。',
+        industry: '互联网',
+        risk: '高管言论',
+        platform: '微博'
+      },
+      {
+        title: '某网红餐饮品牌食品安全事件追踪',
+        score: 88.7,
+        riskScore: 91.4,
+        surge: 31,
+        tags: ['食品安全', '监管介入'],
+        reason: '短视频证据快速传播，监管通报引发二次讨论。',
+        industry: '食品',
+        risk: '服务投诉',
+        platform: '小红书'
+      },
+      {
+        title: '某高校管理政策调整引发的网络讨论',
+        score: 85.2,
+        riskScore: 79.8,
+        surge: 26,
+        tags: ['教育政策', '观点对立'],
+        reason: '学生群体观点分化明显，校园社群传播范围扩大。',
+        industry: '教育',
+        risk: '高管言论',
+        platform: '微博'
+      },
+      {
+        title: '某地产项目交付争议：从业主社群到区域媒体',
+        score: 88.4,
+        riskScore: 90.1,
+        surge: 28,
+        tags: ['交付争议', '区域扩散'],
+        reason: '业主维权内容在社群沉淀后，被本地生活账号二次放大。',
+        industry: '房地产',
+        risk: '交付争议',
+        platform: '业主社群'
+      },
+      {
+        title: '某 AI 营销内容被质疑造假事件',
+        score: 86.3,
+        riskScore: 87.5,
+        surge: 38,
+        tags: ['AI 内容', '科技自媒体'],
+        reason: '科技自媒体参与二次解读， authenticity 争议持续发酵。',
+        industry: '互联网',
+        risk: 'AI 内容争议',
+        platform: '微博'
+      }
+    ];
+
+    function calcProfileBubbleSize(count) {
+      return Math.max(22, Math.min(56, 18 + count * 2.4));
+    }
+
+    function buildProfileQuadrantAreas() {
+      return [
+        [
+          { xAxis: 0, yAxis: 50, itemStyle: { color: 'rgba(230, 93, 93, 0.05)' } },
+          { xAxis: 50, yAxis: 100 }
+        ],
+        [
+          { xAxis: 50, yAxis: 50, itemStyle: { color: 'rgba(246, 171, 0, 0.07)' } },
+          { xAxis: 100, yAxis: 100 }
+        ],
+        [
+          { xAxis: 50, yAxis: 0, itemStyle: { color: 'rgba(75, 123, 236, 0.05)' } },
+          { xAxis: 100, yAxis: 50 }
+        ],
+        [
+          { xAxis: 0, yAxis: 0, itemStyle: { color: 'rgba(120, 130, 145, 0.04)' } },
+          { xAxis: 50, yAxis: 50 }
+        ]
+      ];
+    }
+
+    function renderProfileCoordChart() {
+      if (!profileCoordChart) return;
+
+      const dim = profilePortraitState.dim;
+      const items = profileDimData[dim] || [];
+      const selectedName = profilePortraitState.filter?.dim === dim
+        ? profilePortraitState.filter.name
+        : null;
+
+      const seriesData = items.map(item => ({
+        name: item.name,
+        value: [item.spread, item.pbi, item.count],
+        itemStyle: {
+          color: item.color,
+          opacity: selectedName && selectedName !== item.name ? 0.34 : 0.88,
+          borderColor: selectedName === item.name ? '#1f2633' : '#fff',
+          borderWidth: selectedName === item.name ? 2.5 : 1.5
+        }
+      }));
+
+      profileCoordChart.setOption({
+        grid: {
+          top: 34,
+          right: 18,
+          bottom: 34,
+          left: 44
+        },
+        tooltip: {
+          trigger: 'item',
+          backgroundColor: 'rgba(31,38,51,0.92)',
+          borderWidth: 0,
+          padding: 10,
+          textStyle: { color: '#fff', fontSize: 12 },
+          formatter(params) {
+            const d = params.data;
+            return `
+              <div style="font-weight:800;margin-bottom:4px;">${d.name}</div>
+              <div>传播广度：${d.value[0]} · 风险强度：${d.value[1]}</div>
+              <div style="margin-top:4px;">案例数量：${d.value[2]}</div>
+            `;
+          }
+        },
+        xAxis: {
+          name: '传播广度',
+          min: 0,
+          max: 100,
+          nameTextStyle: { color: '#8a91a0', fontSize: 10 },
+          splitLine: { lineStyle: { color: '#edf0f4', type: 'dashed' } },
+          axisLabel: { color: '#8a91a0', fontSize: 10 }
+        },
+        yAxis: {
+          name: '风险强度',
+          min: 0,
+          max: 100,
+          nameTextStyle: { color: '#8a91a0', fontSize: 10 },
+          splitLine: { lineStyle: { color: '#edf0f4', type: 'dashed' } },
+          axisLabel: { color: '#8a91a0', fontSize: 10 }
+        },
+        graphic: [
+          { type: 'text', left: '12%', top: '12%', style: { text: '预警关注区', fill: 'rgba(181,106,106,0.72)', fontSize: 11, fontWeight: 700 } },
+          { type: 'text', right: '8%', top: '12%', style: { text: '重点复盘区', fill: 'rgba(154,105,0,0.78)', fontSize: 11, fontWeight: 700 } },
+          { type: 'text', right: '8%', bottom: '12%', style: { text: '传播观察区', fill: 'rgba(56,90,163,0.72)', fontSize: 11, fontWeight: 700 } },
+          { type: 'text', left: '12%', bottom: '12%', style: { text: '常规参考区', fill: 'rgba(122,129,144,0.72)', fontSize: 11, fontWeight: 700 } }
+        ],
+        series: [
+          {
+            type: 'scatter',
+            data: seriesData,
+            symbolSize(data) {
+              return calcProfileBubbleSize(data[2]);
+            },
+            markArea: {
+              silent: true,
+              data: buildProfileQuadrantAreas()
+            },
+            emphasis: {
+              scale: 1.08,
+              focus: 'self'
+            }
+          }
+        ]
+      }, true);
+    }
+
+    function getProfileRankedCases() {
+      const rank = profilePortraitState.rank;
+      const filter = profilePortraitState.filter;
+      let list = [...profileCasePool];
+
+      if (filter) {
+        const key = filter.dim === 'industry' ? 'industry' : filter.dim === 'risk' ? 'risk' : 'platform';
+        list = list.filter(item => item[key] === filter.name);
+      }
+
+      if (rank === 'impact') {
+        list.sort((a, b) => b.score - a.score);
+      } else if (rank === 'risk') {
+        list.sort((a, b) => b.riskScore - a.riskScore);
+      } else {
+        list.sort((a, b) => b.surge - a.surge);
+      }
+
+      return list.slice(0, 5);
+    }
+
+    function renderProfileHotspotList() {
+      const listEl = document.getElementById('profileHotspotList');
+      const filterEl = document.getElementById('profileHotspotFilter');
+      const filterLabelEl = document.getElementById('profileHotspotFilterLabel');
+      if (!listEl) return;
+
+      const cases = getProfileRankedCases();
+      const filter = profilePortraitState.filter;
+
+      if (filterEl && filterLabelEl) {
+        if (filter) {
+          filterEl.hidden = false;
+          filterLabelEl.textContent = `${profileDimLabels[filter.dim]} · ${filter.name}`;
+        } else {
+          filterEl.hidden = true;
+        }
+      }
+
+      if (!cases.length) {
+        listEl.innerHTML = '<div class="profile-hotspot-empty">当前筛选下暂无案例，请清除筛选或切换维度。</div>';
+        return;
+      }
+
+      const scoreLabel = profilePortraitState.rank === 'surge' ? '升温' : '指数';
+
+      listEl.innerHTML = cases.map((item, index) => `
+        <article class="profile-hotspot-item">
+          <div class="profile-hotspot-rank">${index + 1}</div>
+          <div class="profile-hotspot-body">
+            <div class="profile-hotspot-top">
+              <h4>${item.title}</h4>
+              <div class="profile-hotspot-score">
+                <i class="fa-solid fa-fire"></i>
+                <strong>${profilePortraitState.rank === 'surge' ? `↑ ${item.surge}%` : item.score.toFixed(1)}</strong>
+                <span>${scoreLabel}</span>
+              </div>
+            </div>
+            <div class="profile-hotspot-tags">
+              ${item.tags.map(tag => `<span>${tag}</span>`).join('')}
+            </div>
+            <p class="profile-hotspot-reason"><span>上榜理由</span>${item.reason}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function setProfilePortraitFilter(name) {
+      const dim = profilePortraitState.dim;
+      if (profilePortraitState.filter?.dim === dim && profilePortraitState.filter?.name === name) {
+        profilePortraitState.filter = null;
+      } else {
+        profilePortraitState.filter = { dim, name };
+      }
+      renderProfileCoordChart();
+      renderProfileHotspotList();
+    }
+
+    function clearProfilePortraitFilter() {
+      profilePortraitState.filter = null;
+      renderProfileCoordChart();
+      renderProfileHotspotList();
+    }
+
+    function setProfilePortraitDim(dim) {
+      profilePortraitState.dim = dim;
+      profilePortraitState.filter = null;
+      document.querySelectorAll('#profileDimTabs button').forEach(btn => {
+        const active = btn.dataset.dim === dim;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      renderProfileCoordChart();
+      renderProfileHotspotList();
+    }
+
+    function setProfilePortraitRank(rank) {
+      profilePortraitState.rank = rank;
+      document.querySelectorAll('#profileRankTabs button').forEach(btn => {
+        const active = btn.dataset.rank === rank;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      renderProfileHotspotList();
+    }
+
+    function initProfilePortrait() {
+      if (profilePortraitReady) {
+        profileCoordChart.resize();
+        return;
+      }
+
+      const chartEl = document.getElementById('profileCoordChart');
+      if (!chartEl) return;
+
+      profileCoordChart = echarts.init(chartEl);
+      profileCoordChart.on('click', (params) => {
+        if (params.componentType === 'series' && params.data?.name) {
+          setProfilePortraitFilter(params.data.name);
+        }
+      });
+
+      document.querySelectorAll('#profileDimTabs button').forEach(btn => {
+        btn.addEventListener('click', () => setProfilePortraitDim(btn.dataset.dim));
+      });
+
+      document.querySelectorAll('#profileRankTabs button').forEach(btn => {
+        btn.addEventListener('click', () => setProfilePortraitRank(btn.dataset.rank));
+      });
+
+      document.getElementById('profileHotspotFilterClear')?.addEventListener('click', clearProfilePortraitFilter);
+
+      renderProfileCoordChart();
+      renderProfileHotspotList();
+      profilePortraitReady = true;
+    }
+
+    selectedPointIndex = getTopCaseIndex(currentRange);
+    updateOverviewStats(currentRange);
+    renderScatter(currentRange);
+
+    scatterChart.on('legendselectchanged', (params) => {
+      scatterLegendSelected = { ...scatterLegendSelected, ...params.selected };
+      closeScatterPopover();
+      renderScatter(currentRange);
+    });
+
+    scatterChart.on('click', function(params) {
+      const nativeEvent = params.event && params.event.event;
+      if (nativeEvent) nativeEvent.stopPropagation();
+      openScatterPopover(currentRange, resolveScatterClickIndex(params), params);
+    });
+
+    document.getElementById('scatterPopoverClose').addEventListener('click', closeScatterPopover);
+
+    document.addEventListener('click', (event) => {
+      if (!scatterPopoverVisible) return;
+      if (event.target.closest('#scatterPopover') || event.target.closest('#scatterChart')) return;
+      closeScatterPopover();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeScatterPopover();
+    });
+
+    const COMPARE_CHART_COLORS = {
+      a: '#6e81b3',
+      b: '#fe8301',
+      aSoft: 'rgba(110, 129, 179, 0.14)',
+      bSoft: 'rgba(254, 131, 1, 0.14)',
+      track: '#eef1f5',
+      muted: '#a7adb8',
+      dark: '#4a5260'
+    };
+
+    function getCompareMiniChartBase() {
+      return {
+        animationDuration: 720,
+        animationEasing: 'cubicOut',
+        textStyle: {
+          fontFamily: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif',
+          fontSize: 10,
+          color: '#7a8190'
+        }
+      };
+    }
+
+    function initCompareHighlightCharts() {
+      if (compareChartsReady) {
+        compareHighlightCharts.forEach(chart => chart.resize());
+        return;
+      }
+
+      const platformEl = document.getElementById('comparePlatformChart');
+      const opinionEl = document.getElementById('compareOpinionChart');
+      const timingEl = document.getElementById('compareTimingChart');
+      if (!platformEl || !opinionEl || !timingEl) return;
+
+      const platformChart = echarts.init(platformEl);
+      platformChart.setOption({
+        ...getCompareMiniChartBase(),
+        grid: { left: 2, right: 28, top: 28, bottom: 2, containLabel: true },
+        legend: {
+          top: 0,
+          right: 0,
+          itemWidth: 8,
+          itemHeight: 8,
+          itemGap: 10,
+          textStyle: { fontSize: 10, color: '#7a8190' },
+          data: ['事件 A', '事件 B']
+        },
+        xAxis: {
+          type: 'value',
+          max: 48,
+          splitLine: { show: false },
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { show: false }
+        },
+        yAxis: {
+          type: 'category',
+          data: ['短视频', '车主社群', '财经媒体'],
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { color: '#667085', fontSize: 10, margin: 6 }
+        },
+        series: [
+          {
+            name: '事件 A',
+            type: 'bar',
+            barWidth: 7,
+            barGap: '42%',
+            data: [12, 18, 42],
+            itemStyle: { color: COMPARE_CHART_COLORS.a, borderRadius: [0, 6, 6, 0] },
+            label: {
+              show: true,
+              position: 'right',
+              formatter: '{c}%',
+              color: COMPARE_CHART_COLORS.a,
+              fontSize: 10,
+              fontWeight: 700
+            }
+          },
+          {
+            name: '事件 B',
+            type: 'bar',
+            barWidth: 7,
+            data: [35, 38, 15],
+            itemStyle: { color: COMPARE_CHART_COLORS.b, borderRadius: [0, 6, 6, 0] },
+            label: {
+              show: true,
+              position: 'right',
+              formatter: '{c}%',
+              color: COMPARE_CHART_COLORS.b,
+              fontSize: 10,
+              fontWeight: 700
+            }
+          }
+        ]
+      });
+
+      const opinionChart = echarts.init(opinionEl);
+      opinionChart.setOption({
+        ...getCompareMiniChartBase(),
+        grid: { left: 2, right: 34, top: 6, bottom: 2, containLabel: true },
+        xAxis: {
+          type: 'value',
+          max: 50,
+          splitLine: { show: false },
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { show: false }
+        },
+        yAxis: {
+          type: 'category',
+          data: ['B · 质量信任', 'A · 诉讼风险'],
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: {
+            color: '#667085',
+            fontSize: 10,
+            width: 72,
+            overflow: 'truncate'
+          }
+        },
+        series: [
+          {
+            type: 'bar',
+            barWidth: 12,
+            data: [
+              {
+                value: 41,
+                itemStyle: {
+                  color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                    { offset: 0, color: '#ffc266' },
+                    { offset: 1, color: COMPARE_CHART_COLORS.b }
+                  ]),
+                  borderRadius: [0, 8, 8, 0]
+                }
+              },
+              {
+                value: 38,
+                itemStyle: {
+                  color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                    { offset: 0, color: '#9aafd4' },
+                    { offset: 1, color: COMPARE_CHART_COLORS.a }
+                  ]),
+                  borderRadius: [0, 8, 8, 0]
+                }
+              }
+            ],
+            label: {
+              show: true,
+              position: 'right',
+              formatter: '{c}%',
+              fontSize: 11,
+              fontWeight: 800,
+              color: COMPARE_CHART_COLORS.dark
+            }
+          }
+        ]
+      });
+
+      const timingChart = echarts.init(timingEl);
+      timingChart.setOption({
+        ...getCompareMiniChartBase(),
+        grid: { left: 44, right: 10, top: 30, bottom: 10 },
+        xAxis: {
+          type: 'value',
+          min: 0,
+          max: 18,
+          axisLine: { lineStyle: { color: '#e8ecf1' } },
+          axisTick: { show: false },
+          axisLabel: { formatter: '{value}h', color: COMPARE_CHART_COLORS.muted, fontSize: 9 },
+          splitLine: { lineStyle: { color: '#f2f4f7', type: 'dashed' } }
+        },
+        yAxis: {
+          type: 'category',
+          data: ['事件 B', '事件 A'],
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { color: '#667085', fontSize: 10 }
+        },
+        series: [
+          {
+            type: 'bar',
+            barWidth: 10,
+            data: [18, 18],
+            itemStyle: { color: COMPARE_CHART_COLORS.track, borderRadius: 5 },
+            silent: true,
+            z: 1,
+            animation: false
+          },
+          {
+            type: 'scatter',
+            symbol: 'circle',
+            symbolSize: 16,
+            data: [
+              {
+                value: [6, 0],
+                itemStyle: {
+                  color: COMPARE_CHART_COLORS.b,
+                  borderColor: '#fff',
+                  borderWidth: 3,
+                  shadowBlur: 10,
+                  shadowColor: 'rgba(254, 131, 1, 0.28)'
+                },
+                label: {
+                  show: true,
+                  position: 'top',
+                  formatter: '6h',
+                  color: COMPARE_CHART_COLORS.b,
+                  fontSize: 10,
+                  fontWeight: 800
+                }
+              },
+              {
+                value: [12, 1],
+                itemStyle: {
+                  color: COMPARE_CHART_COLORS.a,
+                  borderColor: '#fff',
+                  borderWidth: 3,
+                  shadowBlur: 10,
+                  shadowColor: 'rgba(110, 129, 179, 0.28)'
+                },
+                label: {
+                  show: true,
+                  position: 'top',
+                  formatter: '12h',
+                  color: COMPARE_CHART_COLORS.a,
+                  fontSize: 10,
+                  fontWeight: 800
+                }
+              }
+            ],
+            z: 3
+          }
+        ],
+        graphic: [
+          {
+            type: 'text',
+            right: 6,
+            top: 4,
+            style: {
+              text: 'Δ 6h',
+              fill: '#9a6900',
+              fontSize: 11,
+              fontWeight: 800
+            }
+          }
+        ]
+      });
+
+      compareHighlightCharts.push(platformChart, opinionChart, timingChart);
+      compareChartsReady = true;
+    }
+
+    initCompareHighlightCharts();
+
+    function scrollToPageSection(sectionId) {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function handlePageHashScroll() {
+      const hash = window.location.hash;
+      if (hash === '#riskRadar' || hash === '#caseTopics') {
+        scrollToPageSection('caseTopics');
+      } else if (hash === '#industryProfile') {
+        scrollToPageSection('industryProfile');
+      }
+    }
+
+    handlePageHashScroll();
+    window.addEventListener('hashchange', handlePageHashScroll);
+
+    // -----------------------------
+    // 时间切换
+    // -----------------------------
+    const rangeButtons = document.querySelectorAll('#heroRangeTabs button');
+
+    function setActiveRange(range) {
+      currentRange = range;
+      selectedPointIndex = getTopCaseIndex(currentRange);
+      scatterLegendSelected = {};
+      closeScatterPopover();
+      updateOverviewStats(currentRange);
+      renderScatter(currentRange);
+
+      rangeButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.range === range);
+      });
+    }
+
+    rangeButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        setActiveRange(button.dataset.range);
+      });
+    });
+
+
+    // -----------------------------
+    // 案例地图切换
+    // -----------------------------
+    const CASE_MAP_TOP_RANK = 5;
+    const CASE_MAP_CHIP_PREVIEW = 8;
+
+    const caseMapTabMeta = {
+      industry: {
+        chipLabel: '行业',
+        dimension: '行业',
+        recommendReason: '基于「{label}」行业案例库中的高频传播路径推荐'
+      },
+      platform: {
+        chipLabel: '平台',
+        dimension: '平台',
+        recommendReason: '基于「{label}」平台的常见首发与扩散组合推荐'
+      },
+      type: {
+        chipLabel: '传播类型',
+        dimension: '传播类型',
+        recommendReason: '基于「{label}」传播类型的典型扩散链路推荐'
+      },
+      feature: {
+        chipLabel: '传播特征',
+        dimension: '传播特征',
+        recommendReason: '基于「{label}」传播特征的常见处置场景推荐'
+      }
+    };
+
+    const caseMapComboTemplates = {
+      industry: [
+        { title: '{label} × 产品质量 × 短视频引爆', desc: '相关案例 {comboCount} 个｜投诉或质量议题经短视频扩散，垂类媒体与用户社群持续跟进。' },
+        { title: '{label} × 服务争议 × 媒体跟进', desc: '相关案例 {comboCount} 个｜服务体验问题引发媒体解读，评论区容易形成情绪聚集。' },
+        { title: '{label} × 合规处罚 × 监管公告', desc: '相关案例 {comboCount} 个｜监管信息发布后，财经媒体与行业社群通常会形成解读传播。' }
+      ],
+      platform: [
+        { title: '{label} × 消费争议 × 二次传播', desc: '相关案例 {comboCount} 个｜平台原生内容被截图或剪辑后在其他渠道二次扩散。' },
+        { title: '{label} × 投诉首发 × 跨平台放大', desc: '相关案例 {comboCount} 个｜单一平台聚集后，常被其他平台用户搬运并持续发酵。' },
+        { title: '{label} × KOL 解读 × 话题升温', desc: '相关案例 {comboCount} 个｜意见领袖介入解读后，议题容易突破圈层向外扩散。' }
+      ],
+      type: [
+        { title: '{label} × 产品质量 × 垂类媒体', desc: '相关案例 {comboCount} 个｜传播类型与行业风险叠加，适合对比相似扩散路径。' },
+        { title: '{label} × 交付争议 × 区域媒体', desc: '相关案例 {comboCount} 个｜本地议题在区域账号与媒体带动下容易形成二次放大。' },
+        { title: '{label} × 高管言论 × 财经解读', desc: '相关案例 {comboCount} 个｜公开发言被截图传播后，自媒体会快速介入二次解读。' }
+      ],
+      feature: [
+        { title: '{label} × 黄金窗口 × 首轮回应', desc: '相关案例 {comboCount} 个｜适合查看需要 24 小时内快速判断并完成首轮回应的案例。' },
+        { title: '{label} × 语境修正 × 证据补充', desc: '相关案例 {comboCount} 个｜适合查看被误读或再传播后，通过补充证据修正叙事的案例。' },
+        { title: '{label} × 节点复盘 × 经验沉淀', desc: '相关案例 {comboCount} 个｜适合查看回应有效、风险逐步回落并可沉淀处置经验的案例。' }
+      ]
+    };
+
+    const caseMapLabelCombos = {
+      industry: {
+        '汽车': [
+          { title: '汽车 × 产品质量 × 短视频引爆', desc: '相关案例 42 个｜车主投诉经短视频扩散后，垂类媒体与用户社群持续跟进。' },
+          { title: '汽车 × 服务争议 × 媒体跟进', desc: '相关案例 31 个｜售后体验问题被垂类媒体集中解读，评论区情绪容易聚集。' },
+          { title: '汽车 × 高管言论 × 二次解读', desc: '相关案例 24 个｜公开发言经截图传播后，财经与汽车自媒体快速介入解读。' }
+        ],
+        '餐饮': [
+          { title: '餐饮 × 食品安全 × 本地媒体跟进', desc: '相关案例 28 个｜本地曝光与现场图片内容更容易触发评论区情绪聚集。' },
+          { title: '餐饮 × 服务体验 × 短视频扩散', desc: '相关案例 22 个｜消费体验落差内容在短视频平台容易形成二次传播。' },
+          { title: '餐饮 × 价格争议 × 社群讨论', desc: '相关案例 18 个｜定价或服务调整引发用户社群集中讨论并外溢至公域。' }
+        ],
+        '房地产': [
+          { title: '地产 × 交付争议 × 社群聚集', desc: '相关案例 36 个｜业主社群集中发声后，本地账号与区域媒体容易形成二次放大。' },
+          { title: '地产 × 质量问题 × 投诉平台首发', desc: '相关案例 29 个｜投诉平台聚集后，维权内容常被搬运至短视频与社交媒体。' },
+          { title: '地产 × 营销承诺 × 媒体跟进', desc: '相关案例 21 个｜宣传与实际交付落差引发媒体跟进，舆论焦点转向品牌信任。' }
+        ]
+      },
+      platform: {
+        '抖音 / 快手': [
+          { title: '抖音 / 快手 × 产品质量 × 投诉扩散', desc: '相关案例 38 个｜短视频用户放大投诉内容后，垂类媒体与用户社群持续跟进。' },
+          { title: '抖音 / 快手 × 种草翻车 × 消费争议', desc: '相关案例 29 个｜体验落差内容易在评论区形成情绪聚集并引发二次传播。' },
+          { title: '抖音 / 快手 × 服务争议 × 本地账号', desc: '相关案例 23 个｜本地账号搬运现场内容，推动议题从平台内向公域扩散。' }
+        ],
+        '黑猫投诉': [
+          { title: '黑猫投诉 × 抖音扩散 × 产品质量', desc: '相关案例 38 个｜投诉平台聚集后，短视频用户放大并引发垂类媒体跟进。' },
+          { title: '黑猫投诉 × 微博跟进 × 服务争议', desc: '相关案例 26 个｜投诉内容被微博用户搬运后，媒体与自媒体容易介入解读。' },
+          { title: '黑猫投诉 × 社群讨论 × 维权聚集', desc: '相关案例 19 个｜同类投诉者在社群中互相引用，形成集中维权叙事。' }
+        ],
+        '小红书': [
+          { title: '小红书 × 种草翻车 × 消费争议', desc: '相关案例 29 个｜体验落差内容易在评论区形成情绪聚集。' },
+          { title: '小红书 × 产品测评 × 二次传播', desc: '相关案例 21 个｜测评内容被截图搬运至其他平台，引发跨平台讨论。' },
+          { title: '小红书 × 服务体验 × 品牌信任', desc: '相关案例 17 个｜负面体验笔记集中出现后，品牌信任议题容易被放大。' }
+        ]
+      },
+      type: {
+        '短视频引爆': [
+          { title: '短视频引爆 × 产品质量 × 汽车', desc: '相关案例 34 个｜车主投诉经短视频扩散后，垂类媒体与用户社群持续跟进。' },
+          { title: '短视频引爆 × 消费争议 × 餐饮', desc: '相关案例 27 个｜现场视频内容更容易触发评论区情绪聚集与二次传播。' },
+          { title: '短视频引爆 × 服务体验 × 互联网', desc: '相关案例 22 个｜服务问题被短视频放大后，科技媒体与用户社群快速跟进。' }
+        ],
+        '投诉平台首发': [
+          { title: '投诉平台首发 × 产品质量 × 短视频扩散', desc: '相关案例 34 个｜投诉内容先在平台聚集，再被短视频放大并引发垂类媒体跟进。' },
+          { title: '投诉平台首发 × 交付争议 × 社群聚集', desc: '相关案例 28 个｜维权用户在社群中互相引用，推动议题持续发酵。' },
+          { title: '投诉平台首发 × 服务争议 × 媒体跟进', desc: '相关案例 21 个｜投诉量上升后，媒体容易介入形成公共议题。' }
+        ]
+      },
+      feature: {
+        '快速升温': [
+          { title: '快速升温 × 黄金窗口 × 首轮回应', desc: '相关案例 33 个｜适合查看需要 24 小时内快速判断、统一口径并完成首轮回应的案例。' },
+          { title: '快速升温 × 短视频扩散 × 汽车', desc: '相关案例 26 个｜短视频推动热度快速上升，垂类媒体跟进后议题进一步外溢。' },
+          { title: '快速升温 × 情绪集中 × 评论区聚集', desc: '相关案例 20 个｜负面情绪在评论区快速聚集，容易推动事件进入高热阶段。' }
+        ],
+        '二次传播明显': [
+          { title: '二次传播明显 × 语境修正 × 证据补充', desc: '相关案例 29 个｜适合查看被剪辑、误读或再传播后，通过补充证据修正叙事的案例。' },
+          { title: '二次传播明显 × 截图搬运 × 跨平台扩散', desc: '相关案例 24 个｜原始内容被断章取义后跨平台传播，叙事偏差风险显著上升。' },
+          { title: '二次传播明显 × KOL 解读 × 话题升级', desc: '相关案例 18 个｜意见领袖二次解读后，议题层级容易从个体事件上升为行业话题。' }
+        ]
+      }
+    };
+
+    const caseMapData = {
+      industry: {
+        items: [
+          { label: '汽车', count: 286 },
+          { label: '餐饮', count: 198 },
+          { label: '房地产', count: 156 },
+          { label: '互联网', count: 134 },
+          { label: '教育', count: 110 },
+          { label: '金融', count: 96 },
+          { label: '医疗', count: 88 },
+          { label: '快消', count: 82 },
+          { label: '文旅', count: 76 },
+          { label: '能源', count: 71 },
+          { label: '游戏', count: 68 },
+          { label: '电商', count: 64 },
+          { label: '制造', count: 58 },
+          { label: '物流', count: 52 },
+          { label: '体育', count: 48 },
+          { label: '美妆', count: 44 },
+          { label: '家居', count: 40 },
+          { label: '政务', count: 36 }
+        ]
+      },
+      type: {
+        items: [
+          { label: '短视频引爆', count: 168 },
+          { label: '媒体跟进扩散', count: 142 },
+          { label: '社群聚集发酵', count: 126 },
+          { label: '投诉平台首发', count: 118 },
+          { label: '监管公告扩散', count: 96 },
+          { label: 'KOL 二次解读', count: 84 },
+          { label: '话题热搜扩散', count: 78 },
+          { label: '评论区聚集', count: 72 },
+          { label: '线下事件联动', count: 66 },
+          { label: '辟谣后反复', count: 58 },
+          { label: '竞品借势传播', count: 52 },
+          { label: '长图文解读', count: 46 }
+        ]
+      },
+      platform: {
+        items: [
+          { label: '抖音 / 快手', count: 186 },
+          { label: '小红书', count: 124 },
+          { label: '微博', count: 118 },
+          { label: '黑猫投诉', count: 96 },
+          { label: '微信社群', count: 88 },
+          { label: 'B 站', count: 62 },
+          { label: '知乎', count: 58 },
+          { label: '今日头条', count: 54 },
+          { label: '贴吧', count: 48 },
+          { label: '脉脉', count: 42 },
+          { label: '豆瓣', count: 36 },
+          { label: '垂直论坛', count: 32 }
+        ]
+      },
+      feature: {
+        items: [
+          { label: '快速升温', count: 152 },
+          { label: '二次传播明显', count: 138 },
+          { label: '跨平台扩散', count: 121 },
+          { label: '情绪集中', count: 106 },
+          { label: '回应后回落', count: 92 },
+          { label: '持续发酵', count: 88 },
+          { label: '议题迁移', count: 76 },
+          { label: '长尾反复', count: 68 },
+          { label: '证据链清晰', count: 62 },
+          { label: '误读扩散', count: 56 },
+          { label: 'KOL 带节奏', count: 48 },
+          { label: '官方通报后平', count: 42 }
+        ]
+      }
+    };
+
+    let caseMapExpanded = false;
+    let caseMapActiveTab = 'industry';
+    let caseMapSelectedLabel = null;
+    let caseMapShouldScrollSide = false;
+
+    function getCaseMapSelectedItem() {
+      if (!caseMapSelectedLabel) return null;
+      return caseMapData[caseMapActiveTab].items.find(item => item.label === caseMapSelectedLabel) || null;
+    }
+
+    function buildCaseMapCombos(tab, label, count) {
+      const presetCombos = caseMapLabelCombos[tab]?.[label];
+      if (presetCombos) {
+        return presetCombos.map(combo => ({ ...combo }));
+      }
+
+      const templates = caseMapComboTemplates[tab] || [];
+      return templates.map((template, index) => {
+        const comboCount = Math.max(12, Math.round(count * (0.22 - index * 0.04)));
+        return {
+          title: template.title.replaceAll('{label}', label),
+          desc: template.desc
+            .replaceAll('{label}', label)
+            .replaceAll('{comboCount}', comboCount)
+        };
+      });
+    }
+
+    function renderCaseMapRankItem(item, maxCount, selectedLabel) {
+      const width = Math.max(12, Math.round(item.count / maxCount * 100));
+      const activeClass = item.label === selectedLabel ? ' active' : '';
+      return `
+        <button type="button" class="case-map-item${activeClass}" data-map-label="${item.label}" data-map-count="${item.count}">
+          <div class="case-map-label">${item.label}</div>
+          <div class="case-map-bar"><span style="width:${width}%"></span></div>
+          <div class="case-map-count">${item.count}</div>
+        </button>
+      `;
+    }
+
+    function renderCaseMapChip(item, selectedLabel) {
+      const activeClass = item.label === selectedLabel ? ' active' : '';
+      return `
+        <button type="button" class="case-map-chip${activeClass}" data-map-label="${item.label}" data-map-count="${item.count}">
+          <span class="case-map-chip-label">${item.label}</span>
+          <span class="case-map-chip-count">${item.count}</span>
+        </button>
+      `;
+    }
+
+    function renderCaseMapPath(combo) {
+      return `
+        <button type="button" class="case-map-path" data-combo-title="${combo.title}">
+          <strong>${combo.title}</strong>
+          <span>${combo.desc}</span>
+          <i class="fa-solid fa-arrow-right case-map-path-arrow" aria-hidden="true"></i>
+        </button>
+      `;
+    }
+
+    function getCaseMapRecommendReason(tab, label) {
+      const template = caseMapTabMeta[tab]?.recommendReason;
+      if (!template) return '';
+      return template.replaceAll('{label}', label);
+    }
+
+    function renderCaseMapSidePanel() {
+      const sideTitle = document.getElementById('caseMapSideTitle');
+      const sideBadge = document.getElementById('caseMapSideBadge');
+      const sideDesc = document.getElementById('caseMapSideDesc');
+      const emptyState = document.getElementById('caseMapEmpty');
+      const pathList = document.getElementById('caseMapPathList');
+      const footerText = document.getElementById('caseMapFooterText');
+      const actionBtn = document.getElementById('caseMapActionBtn');
+      const sidePanel = document.getElementById('caseMapSide');
+      const selectedItem = getCaseMapSelectedItem();
+
+      if (!selectedItem) {
+        sidePanel.classList.remove('is-selected');
+        sideTitle.textContent = '探索组合推荐';
+        sideBadge.innerHTML = '<i class="fa-solid fa-hand-pointer"></i> 待选择';
+        sideDesc.hidden = true;
+        sideDesc.textContent = '';
+        emptyState.hidden = false;
+        pathList.hidden = true;
+        pathList.innerHTML = '';
+        footerText.textContent = '选择标签后，将展示相关多维组合路径';
+        actionBtn.hidden = true;
+        actionBtn.disabled = true;
+        actionBtn.textContent = '查看组合案例';
+        return;
+      }
+
+      const combos = buildCaseMapCombos(caseMapActiveTab, selectedItem.label, selectedItem.count);
+
+      sidePanel.classList.add('is-selected');
+      sideTitle.textContent = `「${selectedItem.label}」相关组合`;
+      sideBadge.innerHTML = `<i class="fa-solid fa-layer-group"></i> ${combos.length} 组`;
+      sideDesc.hidden = false;
+      sideDesc.textContent = getCaseMapRecommendReason(caseMapActiveTab, selectedItem.label);
+      emptyState.hidden = true;
+      pathList.hidden = false;
+      pathList.innerHTML = combos.map(renderCaseMapPath).join('');
+      footerText.textContent = '点击组合卡片查看精准筛选结果，或使用按钮查看该标签全部案例';
+      actionBtn.hidden = false;
+      actionBtn.disabled = false;
+      actionBtn.textContent = `查看「${selectedItem.label}」${selectedItem.count} 个案例`;
+
+      if (caseMapShouldScrollSide && window.matchMedia('(max-width: 991px)').matches) {
+        sidePanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        caseMapShouldScrollSide = false;
+      }
+    }
+
+    function renderCaseMap(tab = caseMapActiveTab, options = {}) {
+      if (options.resetExpand) caseMapExpanded = false;
+      if (options.resetSelection) caseMapSelectedLabel = null;
+
+      caseMapActiveTab = tab;
+      const data = caseMapData[tab];
+      const meta = caseMapTabMeta[tab];
+      const sortedItems = [...data.items].sort((a, b) => b.count - a.count);
+      const maxCount = Math.max(...sortedItems.map(item => item.count));
+      const rankItems = sortedItems.slice(0, CASE_MAP_TOP_RANK);
+      const chipItems = sortedItems.slice(CASE_MAP_TOP_RANK);
+      const rankList = document.getElementById('caseMapRankList');
+      const chipList = document.getElementById('caseMapChips');
+      const chipSection = document.getElementById('caseMapChipSection');
+      const expandBtn = document.getElementById('caseMapExpandBtn');
+      const expandText = document.getElementById('caseMapExpandText');
+
+      rankList.innerHTML = rankItems.map(item => renderCaseMapRankItem(item, maxCount, caseMapSelectedLabel)).join('');
+
+      if (chipItems.length) {
+        chipSection.hidden = false;
+        const visibleChips = caseMapExpanded ? chipItems : chipItems.slice(0, CASE_MAP_CHIP_PREVIEW);
+        chipList.innerHTML = visibleChips.map(item => renderCaseMapChip(item, caseMapSelectedLabel)).join('');
+
+        const hiddenCount = chipItems.length - CASE_MAP_CHIP_PREVIEW;
+        if (hiddenCount > 0) {
+          expandBtn.hidden = false;
+          expandText.textContent = caseMapExpanded
+            ? '收起标签'
+            : `展开全部 ${chipItems.length} 个${meta.chipLabel}`;
+          expandBtn.classList.toggle('expanded', caseMapExpanded);
+        } else {
+          expandBtn.hidden = true;
+        }
+      } else {
+        chipSection.hidden = true;
+        chipList.innerHTML = '';
+        expandBtn.hidden = true;
+      }
+
+      renderCaseMapSidePanel();
+    }
+
+    document.getElementById('caseMapExpandBtn').addEventListener('click', () => {
+      caseMapExpanded = !caseMapExpanded;
+      renderCaseMap(caseMapActiveTab);
+    });
+
+    document.querySelector('.case-map-main').addEventListener('click', (event) => {
+      const target = event.target.closest('[data-map-label]');
+      if (!target) return;
+
+      const nextLabel = target.dataset.mapLabel;
+      caseMapShouldScrollSide = nextLabel !== caseMapSelectedLabel;
+      caseMapSelectedLabel = nextLabel;
+      renderCaseMap(caseMapActiveTab);
+    });
+
+    document.getElementById('caseMapPathList').addEventListener('click', (event) => {
+      const target = event.target.closest('[data-combo-title]');
+      if (!target) return;
+      // 演示页：后续可替换为跳转案例列表页并携带 combo 参数
+      console.info('[CaseMap] combo click:', target.dataset.comboTitle);
+    });
+
+    document.getElementById('caseMapActionBtn').addEventListener('click', () => {
+      const selectedItem = getCaseMapSelectedItem();
+      if (!selectedItem) return;
+      // 演示页：后续可替换为跳转案例列表页并携带标签筛选参数
+      console.info('[CaseMap] view all:', caseMapActiveTab, selectedItem.label);
+    });
+
+    document.querySelectorAll('#caseMapTabs button').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('#caseMapTabs button').forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+        caseMapShouldScrollSide = false;
+        renderCaseMap(button.dataset.mapTab, { resetExpand: true, resetSelection: true });
+      });
+    });
+
+    renderCaseMap('industry', { resetExpand: true, resetSelection: true });
+
+    // -----------------------------
+    // 图表自适应
+    // -----------------------------
+    window.addEventListener('resize', () => {
+      scatterChart.resize();
+      if (scatterPopoverVisible) {
+        positionScatterPopover();
+      }
+      if (scatterTrendChart) scatterTrendChart.resize();
+      if (profileCoordChart) profileCoordChart.resize();
+      if (compareChartsReady) {
+        compareHighlightCharts.forEach(chart => chart.resize());
+      }
+    });
+
+    // -----------------------------
+    // 悬浮工具 · 回到顶部 / 工作台 / 对比
+    // -----------------------------
+    const toTopBtn = document.getElementById('toTopBtn');
+    const workbenchFabBtn = document.getElementById('workbenchFabBtn');
+    const workbenchFabBadge = document.getElementById('workbenchFabBadge');
+    const compareFabBtn = document.getElementById('compareFabBtn');
+    const workbenchBackdrop = document.getElementById('workbenchBackdrop');
+    const workbenchDrawer = document.getElementById('workbenchDrawer');
+    const workbenchDrawerBody = document.getElementById('workbenchDrawerBody');
+    const workbenchDrawerClose = document.getElementById('workbenchDrawerClose');
+    const userMenuWorkbench = document.getElementById('userMenuWorkbench');
+    const comparePageUrl = 'https://yyy777-design.github.io/ruby-xianjicontrast/';
+
+    const workbenchState = {
+      pendingRead: [
+        { title: '某品牌产品质量争议', meta: '复盘必读 #1 · 剩余 12 分钟', tag: '待读完' },
+        { title: '某平台算法推荐机制争议', meta: '本周复盘 · 已读 40%', tag: '进行中' },
+        { title: '某车企召回事件传播路径', meta: '精选分析 · 未开始', tag: '待读' }
+      ],
+      compareBasket: [
+        { title: '供应链纠纷类案例 A', meta: '已加入对比篮' },
+        { title: '供应链纠纷类案例 B', meta: '已加入对比篮' }
+      ],
+      subscriptionUpdates: [
+        { title: '汽车 × 产品质量 × 微博', meta: '新增 2 个相关案例', tag: '新' },
+        { title: '互联网 × 隐私合规', meta: '订阅组合有 1 条更新', tag: '新' }
+      ],
+      recentRead: [
+        { title: '某餐饮品牌食安舆情', meta: '2 小时前阅读' },
+        { title: '某游戏公司未成年人保护争议', meta: '昨天阅读' },
+        { title: '某金融机构理财产品风波', meta: '3 天前阅读' },
+        { title: '某城市地铁施工扰民事件', meta: '上周阅读' }
+      ]
+    };
+
+    function getWorkbenchBadgeCount() {
+      return workbenchState.pendingRead.length
+        + workbenchState.compareBasket.length
+        + workbenchState.subscriptionUpdates.length;
+    }
+
+    function updateWorkbenchBadge() {
+      const count = getWorkbenchBadgeCount();
+      if (count > 0) {
+        workbenchFabBadge.hidden = false;
+        workbenchFabBadge.textContent = count > 99 ? '99+' : String(count);
+      } else {
+        workbenchFabBadge.hidden = true;
+      }
+    }
+
+    function renderWorkbenchSection(title, icon, count, items, emptyText, moreLink) {
+      const listHtml = items.length
+        ? items.map((item) => `
+            <a class="workbench-item" href="#">
+              <div class="workbench-item-main">
+                <strong>${item.title}</strong>
+                <span>${item.meta}</span>
+              </div>
+              ${item.tag ? `<span class="workbench-item-tag">${item.tag}</span>` : ''}
+            </a>
+          `).join('')
+        : `<div class="workbench-empty">${emptyText}</div>`;
+
+      const moreLinkHtml = moreLink
+        ? `<a class="workbench-section-more" href="${moreLink.href}">${moreLink.label} <i class="fa-solid fa-arrow-right"></i></a>`
+        : '';
+
+      return `
+        <section class="workbench-section">
+          <div class="workbench-section-head">
+            <div class="workbench-section-title">
+              <i class="fa-solid ${icon}" aria-hidden="true"></i>
+              <span>${title}</span>
+            </div>
+            <div class="workbench-section-meta">
+              ${count ? `<span class="workbench-section-count">${count}</span>` : ''}
+              ${moreLinkHtml}
+            </div>
+          </div>
+          <div class="workbench-section-list">${listHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderWorkbenchDrawer() {
+      workbenchDrawerBody.innerHTML = [
+        renderWorkbenchSection('待读清单', 'fa-book-open', workbenchState.pendingRead.length, workbenchState.pendingRead, '暂无待读案例，去首页发现值得复盘的案例吧。'),
+        renderWorkbenchSection('对比篮', 'fa-code-compare', workbenchState.compareBasket.length, workbenchState.compareBasket, '对比篮为空，浏览案例时可随时加入对比。', { href: comparePageUrl, label: '发起对比' }),
+        renderWorkbenchSection('订阅更新', 'fa-bell', workbenchState.subscriptionUpdates.length, workbenchState.subscriptionUpdates, '订阅组合暂无新更新。', { href: '#', label: '管理订阅' }),
+        renderWorkbenchSection('最近阅读', 'fa-clock-rotate-left', 0, workbenchState.recentRead, '还没有阅读记录。', { href: '#', label: '查看全部收藏' })
+      ].join('');
+      updateWorkbenchBadge();
+    }
+
+    function openWorkbenchDrawer() {
+      workbenchBackdrop.hidden = false;
+      workbenchDrawer.classList.add('show');
+      workbenchDrawer.setAttribute('aria-hidden', 'false');
+      workbenchFabBtn.classList.add('is-active');
+      workbenchFabBtn.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('workbench-open');
+      userDropdown.classList.remove('show');
+      userTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function closeWorkbenchDrawer() {
+      workbenchBackdrop.hidden = true;
+      workbenchDrawer.classList.remove('show');
+      workbenchDrawer.setAttribute('aria-hidden', 'true');
+      workbenchFabBtn.classList.remove('is-active');
+      workbenchFabBtn.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('workbench-open');
+    }
+
+    renderWorkbenchDrawer();
+
+    workbenchFabBtn.addEventListener('click', () => {
+      if (workbenchDrawer.classList.contains('show')) {
+        closeWorkbenchDrawer();
+      } else {
+        openWorkbenchDrawer();
+      }
+    });
+
+    userMenuWorkbench.addEventListener('click', () => {
+      openWorkbenchDrawer();
+    });
+
+    workbenchDrawerClose.addEventListener('click', closeWorkbenchDrawer);
+    workbenchBackdrop.addEventListener('click', closeWorkbenchDrawer);
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && workbenchDrawer.classList.contains('show')) {
+        closeWorkbenchDrawer();
+      }
+    });
+
+    compareFabBtn.addEventListener('click', () => {
+      window.open(comparePageUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    toTopBtn.addEventListener('click', () => {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    });
+
+    function updateToTopVisibility() {
+      const shouldShow = window.scrollY > window.innerHeight;
+      toTopBtn.classList.toggle('is-hidden', !shouldShow);
+    }
+
+    updateToTopVisibility();
+    window.addEventListener('scroll', updateToTopVisibility, { passive: true });
+
+    // -----------------------------
+    // 案例流（合并：最新 / 复盘必读 / 精选分析 / 高影响）
+    // -----------------------------
+    const caseFlowGrid = document.getElementById('caseFlowGrid');
+    const caseFlowTabs = document.getElementById('caseFlowTabs');
+
+    const caseFlowData = {
+      latest: [
+        { tags: ['汽车', '投诉扩散'], title: '某汽车品牌售后争议持续升温', pbi: '79.8', reason: '车主集中投诉，售后响应偏慢，投诉平台首发后经短视频放大。', path: '投诉平台 → 短视频 → 垂类媒体', vol: '1.8万', inter: '6.2万', acc: '128', trend: [20,28,35,42,55,68,80], badge: '分析完成', time: '更新于 2 小时前' },
+        { tags: ['地产', '交付争议'], title: '某楼盘交付质量问题引发集中讨论', pbi: '76.5', reason: '业主反映精装缩水，群诉升级，区域媒体跟进关注。', path: '业主社群 → 短视频 → 本地生活', vol: '2.4万', inter: '8.1万', acc: '156', trend: [24,30,38,50,60,72,82], badge: '分析完成', time: '更新于 5 小时前' },
+        { tags: ['消费', '食品安全'], title: '某餐饮品牌食品安全投诉传播', pbi: '73.1', reason: '消费者曝光后评论区聚集，短视频二次扩散，可作为食安类传播参考。', path: '消费者曝光 → 短视频 → 评论区', vol: '9600', inter: '3.2万', acc: '86', trend: [40,52,45,58,50,55,48], badge: '分析完成', time: '更新于 今日 09:20' },
+        { tags: ['文旅', '服务投诉'], title: '某景区服务体验争议案例', pbi: '68.6', reason: '官方回应及时，风险逐步降温，可作为正面处置与回落节奏参考。', path: '游客反馈 → 本地生活 → 区域媒体', vol: '5200', inter: '1.4万', acc: '64', trend: [78,70,60,48,38,28,20], badge: '分析完成', time: '更新于 昨日 18:40' }
+      ],
+      review: [
+        { tags: ['地产', '交付争议'], title: '某地产项目交付争议：从业主社群到区域媒体的典型扩散', pbi: '88.4', extra: '完整度 92%', reason: '路径清晰、转折点明确，处置动作完整，适合交付类跨区域传播复盘模板。', path: '业主社群 → 短视频 → 本地生活 → 区域媒体', vol: '2.4万', inter: '8.1万', acc: '156', trend: [30,42,55,68,75,82,88], badge: '必读 #1', time: '数据周期 3.12–3.28' },
+        { tags: ['互联网', 'AI 内容'], title: '某 AI 营销内容被质疑造假事件', pbi: '86.3', extra: '完整度 88%', reason: '新兴风险类型代表，社交平台到科技自媒体的二次解读路径完整。', path: '社交平台 → 科技自媒体 → 大众媒体', vol: '3.1万', inter: '8.9万', acc: '210', trend: [25,40,52,60,70,80,86], badge: '必读 #2', time: '数据周期 3.20–3.30' },
+        { tags: ['金融', '合规处罚'], title: '某金融机构合规处罚舆情扩散', pbi: '81.2', extra: '完整度 85%', reason: '标准监管传导链清晰，适合作为合规类案例的对照复盘。', path: '监管通报 → 财经媒体 → 社交讨论', vol: '1.5万', inter: '4.6万', acc: '132', trend: [35,45,55,62,70,76,81], badge: '必读 #3', time: '数据周期 2.18–3.05' },
+        { tags: ['文旅', '服务投诉'], title: '某景区服务体验争议（已回落）', pbi: '68.6', extra: '完整度 80%', reason: '回应有效、风险逐步降温，可作为正面处置与回落节奏参考。', path: '游客反馈 → 本地生活 → 区域媒体', vol: '5200', inter: '1.4万', acc: '64', trend: [80,70,58,46,36,28,22], badge: '必读 #4', time: '数据周期 1.08–1.20' }
+      ],
+      featured: [
+        { tags: ['地产', '交付争议'], title: '某地产项目交付争议传播分析', pbi: '88.4', reason: '首发业主社群，短视频放大后区域媒体关注，交付质量与售后为核心争议。', path: '业主社群 38% · 短视频 32% · 区域媒体 18%', vol: '2.4万', inter: '8.1万', acc: '156', trend: [30,42,55,68,75,82,88], badge: '热门', time: '本周 1,240 次阅读' },
+        { tags: ['互联网', 'AI 内容'], title: '某 AI 营销内容争议传播分析', pbi: '86.3', reason: 'AI 造假质疑经科技自媒体解读扩散，真实性与来源成为回应关键。', path: '社交平台 42% · 科技自媒体 30% · 大众媒体 15%', vol: '3.1万', inter: '8.9万', acc: '210', trend: [25,40,52,60,70,80,86], badge: '热门', time: '本周 1,080 次阅读' },
+        { tags: ['汽车', '质量投诉'], title: '某新能源汽车质量投诉传播分析', pbi: '79.8', reason: '投诉平台首发，垂类媒体跟进解读，质量与售后成为核心争议点。', path: '黑猫投诉 34% · 短视频 28% · 垂类媒体 22%', vol: '1.8万', inter: '6.2万', acc: '128', trend: [22,30,42,50,62,72,79], badge: '热门', time: '本周 960 次阅读' },
+        { tags: ['消费', '虚假宣传'], title: '某品牌直播宣传争议传播分析', pbi: '73.1', reason: '直播话术被剪辑二次传播，话术合规与宣传边界成为讨论焦点。', path: '短视频 45% · 小红书 24% · 评论区 16%', vol: '9600', inter: '3.2万', acc: '92', trend: [45,55,48,60,52,58,50], badge: '热门', time: '本周 720 次阅读' }
+      ],
+      impact: [
+        { tags: ['汽车', '产品质量'], title: '某新能源汽车质量投诉扩散事件', pbi: '92.7', reason: '声量与互动量双高，跨平台联动扩散，影响范围广。', path: '投诉平台 → 短视频 → 垂类媒体', vol: '2.6万', inter: '9.4万', acc: '240', trend: [30,45,58,70,80,88,92], badge: '高影响', time: '更新于 07-07' },
+        { tags: ['地产', '交付争议'], title: '某地产项目交付争议持续升温', pbi: '88.4', reason: '业主社群到区域媒体的传导链完整，影响范围持续扩大。', path: '业主社群 → 本地生活账号 → 区域媒体', vol: '2.4万', inter: '8.1万', acc: '156', trend: [30,42,55,68,75,82,88], badge: '高影响', time: '更新于 07-06' },
+        { tags: ['互联网', 'AI 内容'], title: '某 AI 营销内容被质疑造假事件', pbi: '86.3', reason: '话题性强、二次解读多，代表新兴风险类型的高关注案例。', path: '社交平台 → 科技自媒体 → 大众媒体', vol: '3.1万', inter: '8.9万', acc: '210', trend: [25,40,52,60,70,80,86], badge: '高影响', time: '更新于 07-05' },
+        { tags: ['消费', '虚假宣传'], title: '某消费品牌直播切片引发二次解读', pbi: '84.9', reason: '直播切片脱离语境传播，自媒体扩散快，需及时补充上下文。', path: '直播切片 → 自媒体 → 小红书', vol: '2.2万', inter: '7.6万', acc: '188', trend: [28,42,55,66,74,80,85], badge: '高影响', time: '更新于 07-04' }
+      ]
+    };
+
+    function buildCaseFlowSparkline(trend) {
+      const w = 100, h = 34, pad = 3;
+      const max = Math.max(...trend), min = Math.min(...trend);
+      const span = max - min || 1;
+      const step = w / (trend.length - 1);
+      const points = trend.map((v, i) => {
+        const x = i * step;
+        const y = h - pad - ((v - min) / span) * (h - pad * 2);
+        return [x, y];
+      });
+      const line = points.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      const area = `0,${h} ${line} ${w},${h}`;
+      return `
+        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+          <polygon class="spark-area" points="${area}"></polygon>
+          <polyline class="spark-line" points="${line}"></polyline>
+        </svg>
+      `;
+    }
+
+    function renderCaseFlow(flow) {
+      const items = caseFlowData[flow] || [];
+      caseFlowGrid.innerHTML = items.map((item, index) => {
+        const caseId = `${flow}-${index}`;
+        const favorited = caseFavorites.has(caseId);
+        return `
+        <article class="xj-card caseflow-card" data-href="#" data-case-id="${caseId}">
+          <div class="caseflow-card-top">
+            ${item.tags.map((tag) => `<span class="meta-pill">${tag}</span>`).join('')}
+            <button type="button" class="caseflow-bookmark${favorited ? ' is-active' : ''}" data-case-id="${caseId}" aria-label="${favorited ? '取消收藏' : '收藏案例'}" aria-pressed="${favorited ? 'true' : 'false'}">
+              <i class="${favorited ? 'fa-solid' : 'fa-regular'} fa-bookmark" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="caseflow-title-row">
+            <h4>${item.title}</h4>
+            <div class="caseflow-pbi pbi-block">
+              <span class="pbi-label" title="舆情热度指数（Public Buzz Index）">PBI</span>
+              <strong>${item.pbi}</strong>
+              ${item.extra ? `<span class="caseflow-pbi-extra">${item.extra}</span>` : ''}
+            </div>
+          </div>
+          <p class="caseflow-reason">${item.reason}</p>
+          <div class="caseflow-spark">
+            <div class="caseflow-spark-head">
+              <span>声量趋势</span>
+              <span>数据周期内</span>
+            </div>
+            ${buildCaseFlowSparkline(item.trend)}
+          </div>
+          <div class="caseflow-metrics">
+            <div class="caseflow-metric"><span>声量</span><strong>${item.vol}</strong></div>
+            <div class="caseflow-metric"><span>互动</span><strong>${item.inter}</strong></div>
+            <div class="caseflow-metric"><span>账号</span><strong>${item.acc}</strong></div>
+          </div>
+          <div class="caseflow-path">
+            <i class="fa-solid fa-route" aria-hidden="true"></i>
+            <span>${item.path}</span>
+          </div>
+          <div class="caseflow-foot">
+            <span class="caseflow-badge">${item.badge}</span>
+            <span class="caseflow-time">${item.time}</span>
+          </div>
+        </article>
+      `;
+      }).join('');
+    }
+
+    const caseFavorites = new Set();
+    let caseFlowToastTimer = null;
+
+    function showCaseFlowToast(message) {
+      let toast = document.getElementById('caseFlowToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'caseFlowToast';
+        toast.className = 'caseflow-toast';
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+        document.body.appendChild(toast);
+      }
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(caseFlowToastTimer);
+      caseFlowToastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    caseFlowGrid.addEventListener('click', (event) => {
+      const bookmark = event.target.closest('.caseflow-bookmark');
+      if (bookmark) {
+        event.preventDefault();
+        event.stopPropagation();
+        const caseId = bookmark.dataset.caseId;
+        const icon = bookmark.querySelector('i');
+        if (caseFavorites.has(caseId)) {
+          caseFavorites.delete(caseId);
+          bookmark.classList.remove('is-active');
+          bookmark.setAttribute('aria-pressed', 'false');
+          bookmark.setAttribute('aria-label', '收藏案例');
+          icon.className = 'fa-regular fa-bookmark';
+          showCaseFlowToast('已从收藏夹移除');
+        } else {
+          caseFavorites.add(caseId);
+          bookmark.classList.add('is-active');
+          bookmark.setAttribute('aria-pressed', 'true');
+          bookmark.setAttribute('aria-label', '取消收藏');
+          icon.className = 'fa-solid fa-bookmark';
+          showCaseFlowToast('已加入收藏');
+        }
+        return;
+      }
+      const card = event.target.closest('.caseflow-card');
+      if (card && card.dataset.href) {
+        window.location.href = card.dataset.href;
+      }
+    });
+
+    caseFlowTabs.addEventListener('click', (event) => {
+      const btn = event.target.closest('.caseflow-tab');
+      if (!btn) return;
+      caseFlowTabs.querySelectorAll('.caseflow-tab').forEach((el) => {
+        const active = el === btn;
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      renderCaseFlow(btn.dataset.flow);
+    });
+
+    renderCaseFlow('latest');
+  </script>
+</body>
+</html>
